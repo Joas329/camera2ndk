@@ -1,8 +1,8 @@
 /*
  * Lets the AOSP Camera2 NDK headers compile with a plain glibc toolchain.
  */
-#ifndef HC2_NDK_COMPAT_H
-#define HC2_NDK_COMPAT_H
+#ifndef NDK_COMPAT_H
+#define NDK_COMPAT_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -36,4 +36,4 @@
 #endif
 #endif
 
-#endif /* HC2_NDK_COMPAT_H */
+#endif /* NDK_COMPAT_H */
