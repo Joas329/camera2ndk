@@ -1,98 +1,44 @@
-/*
- * The exported NDK functions. Each one loads the device libraries if
- * needed, then calls the real function, or returns an error if the
- * device does not have it.
- */
 #include "private.h"
 
-EXPORT ACameraManager *ACameraManager_create(void)
-{
-    ndk_ensure_loaded();
-    if (ndk.ACameraManager_create)
-    {
-        return ndk.ACameraManager_create();
-    }
-    else
-    {
-        return NULL;
-    }
-}
+/* camera/NdkCameraManager.h */
+FORWARD(NDK_CAMERA, ACameraManager *, NULL,
+        ACameraManager_create,
+        (void),
+        ())
 
-EXPORT void ACameraManager_delete(ACameraManager *manager)
-{
-    ndk_ensure_loaded();
+FORWARD_VOID(NDK_CAMERA,
+        ACameraManager_delete,
+        (ACameraManager *manager),
+        (manager))
 
-    if (ndk.ACameraManager_delete)
-        ndk.ACameraManager_delete(manager);
-}
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraManager_getCameraIdList,
+        (ACameraManager *manager, ACameraIdList **list),
+        (manager, list))
 
-EXPORT camera_status_t ACameraManager_getCameraIdList(ACameraManager *manager, ACameraIdList **list)
-{
-    ndk_ensure_loaded();
+FORWARD_VOID(NDK_CAMERA,
+        ACameraManager_deleteCameraIdList,
+        (ACameraIdList *list),
+        (list))
 
-    if (ndk.ACameraManager_getCameraIdList != NULL)
-    {
-        return ndk.ACameraManager_getCameraIdList(manager, list);
-    }
-    else
-    {
-        return ACAMERA_ERROR_UNSUPPORTED_OPERATION;
-    }
-}
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraManager_getCameraCharacteristics,
+        (ACameraManager *manager, const char *camera_id, ACameraMetadata **characteristics),
+        (manager, camera_id, characteristics))
 
-EXPORT void ACameraManager_deleteCameraIdList(ACameraIdList *list)
-{
-    ndk_ensure_loaded();
+/* camera/NdkCameraMetadata.h */
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraMetadata_getConstEntry,
+        (const ACameraMetadata *metadata, uint32_t tag, ACameraMetadata_const_entry *entry),
+        (metadata, tag, entry))
 
-    if (ndk.ACameraManager_deleteCameraIdList)
-        ndk.ACameraManager_deleteCameraIdList(list);
-}
+FORWARD_VOID(NDK_CAMERA,
+        ACameraMetadata_free,
+        (ACameraMetadata *metadata),
+        (metadata))
 
-EXPORT camera_status_t ACameraManager_getCameraCharacteristics(ACameraManager *manager, const char *camera_id, ACameraMetadata **characteristics)
-{
-    ndk_ensure_loaded();
-
-    if (ndk.ACameraManager_getCameraCharacteristics)
-    {
-        return ndk.ACameraManager_getCameraCharacteristics(manager, camera_id, characteristics);
-    }
-    else
-    {
-        return ACAMERA_ERROR_UNSUPPORTED_OPERATION;
-    }
-}
-
-EXPORT camera_status_t ACameraMetadata_getConstEntry(const ACameraMetadata *metadata, uint32_t tag, ACameraMetadata_const_entry *entry)
-{
-    ndk_ensure_loaded();
-
-    if (ndk.ACameraMetadata_getConstEntry)
-    {
-        return ndk.ACameraMetadata_getConstEntry(metadata, tag, entry);
-    }
-    else 
-    {
-        return ACAMERA_ERROR_UNSUPPORTED_OPERATION;
-    }
-}
-
-EXPORT void ACameraMetadata_free(ACameraMetadata *metadata)
-{
-    ndk_ensure_loaded();
-    if (ndk.ACameraMetadata_free)
-        ndk.ACameraMetadata_free(metadata);
-}
-
-EXPORT media_status_t AImageReader_new(int32_t width, int32_t height, int32_t format, int32_t maxImages, AImageReader **reader)
-{
-    ndk_ensure_loaded();
-
-    if (ndk.AImageReader_new)
-    {
-        return ndk.AImageReader_new(width, height, format, maxImages, reader);
-    }
-    else
-    {
-        return AMEDIA_ERROR_UNSUPPORTED;
-    }
-}
+/* media/NdkImageReader.h */
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_new,
+        (int32_t width, int32_t height, int32_t format, int32_t maxImages, AImageReader **reader),
+        (width, height, format, maxImages, reader))
