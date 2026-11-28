@@ -1,7 +1,7 @@
 /*
- * Opens the device's libcamera2ndk.so through libhybris, resolves the NDK
- * functions listed in ndk_symbols.h, and starts a binder thread pool.
- * Runs once, the first time any forwarded function is called.
+ * Opens the device's libcamera2ndk.so and libmediandk.so through libhybris,
+ * resolves the NDK functions this library forwards, and starts a binder
+ * thread pool. Runs once, the first time any forwarded function is called.
  */
 #include "private.h"
 
@@ -18,15 +18,14 @@ static pthread_once_t load_once = PTHREAD_ONCE_INIT;
 static void start_binder_thread_pool(void)
 {
     void *binder = android_dlopen("libbinder_ndk.so", RTLD_LAZY);
-
-    void (*start)(void) = NULL;
-    if (binder)
-    {
-        start = (void (*)(void))android_dlsym(binder, "ABinderProcess_startThreadPool");
+    if (!binder) {
+        fprintf(stderr, "camera2ndk-hybris: cannot open libbinder_ndk.so: %s\n", android_dlerror());
+        return;
     }
 
+    void (*start)(void) = (void (*)(void))android_dlsym(binder, "ABinderProcess_startThreadPool");
     if (!start) {
-        fprintf(stderr, "camera2ndk-hybris: cannot start binder thread pool\n");
+        fprintf(stderr, "camera2ndk-hybris: libbinder_ndk.so has no ABinderProcess_startThreadPool\n");
         return;
     }
     start();
@@ -43,6 +42,13 @@ static void load(void)
         return;
     }
 
+    void *media = android_dlopen("libmediandk.so", RTLD_LAZY);
+    if (!media) {
+        fprintf(stderr, "camera2ndk-hybris: cannot open libmediandk.so: %s\n", android_dlerror());
+        return;
+    }
+
+    /* libcamera2ndk.so */
     ndk.ACameraManager_create = (__typeof__(&ACameraManager_create))android_dlsym(camera, "ACameraManager_create");
     ndk.ACameraManager_delete = (__typeof__(&ACameraManager_delete))android_dlsym(camera, "ACameraManager_delete");
     ndk.ACameraManager_getCameraIdList = (__typeof__(&ACameraManager_getCameraIdList))android_dlsym(camera, "ACameraManager_getCameraIdList");
@@ -51,8 +57,12 @@ static void load(void)
     ndk.ACameraMetadata_getConstEntry = (__typeof__(&ACameraMetadata_getConstEntry))android_dlsym(camera, "ACameraMetadata_getConstEntry");
     ndk.ACameraMetadata_free = (__typeof__(&ACameraMetadata_free))android_dlsym(camera, "ACameraMetadata_free");
 
+    /* libmediandk.so */
+    ndk.AImageReader_new = (__typeof__(&AImageReader_new))android_dlsym(media, "AImageReader_new");
+
     if (debug) {
         fprintf(stderr, "camera2ndk-hybris: ACameraManager_create %s\n", ndk.ACameraManager_create ? "ok" : "MISSING");
+        fprintf(stderr, "camera2ndk-hybris: AImageReader_new %s\n", ndk.AImageReader_new ? "ok" : "MISSING");
     }
 
     start_binder_thread_pool();

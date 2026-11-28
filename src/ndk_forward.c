@@ -82,3 +82,17 @@ EXPORT void ACameraMetadata_free(ACameraMetadata *metadata)
     if (ndk.ACameraMetadata_free)
         ndk.ACameraMetadata_free(metadata);
 }
+
+EXPORT media_status_t AImageReader_new(int32_t width, int32_t height, int32_t format, int32_t maxImages, AImageReader **reader)
+{
+    ndk_ensure_loaded();
+
+    if (ndk.AImageReader_new)
+    {
+        return ndk.AImageReader_new(width, height, format, maxImages, reader);
+    }
+    else
+    {
+        return AMEDIA_ERROR_UNSUPPORTED;
+    }
+}
