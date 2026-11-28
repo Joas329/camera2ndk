@@ -1,4 +1,4 @@
-project('camera2ndk-hybris', 'c',
+project('camera2ndk', 'c',
   version: '0.0.0',
   license: 'TBD',
   default_options: ['c_std=gnu11', 'warning_level=2'],
@@ -10,7 +10,7 @@ threads = dependency('threads')
 
 ndk_inc = include_directories('include/ndk')
 
-libcamera2ndk_hybris = shared_library('camera2ndk-hybris',
+libcamera2ndk = shared_library('camera2ndk',
   'src/loader.c',
   'src/ndk_forward.c',
   include_directories: ndk_inc,
@@ -22,5 +22,5 @@ libcamera2ndk_hybris = shared_library('camera2ndk-hybris',
 
 executable('probe', 'tools/probe.c',
   include_directories: ndk_inc,
-  link_with: libcamera2ndk_hybris,
+  link_with: libcamera2ndk,
 )

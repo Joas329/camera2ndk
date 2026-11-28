@@ -20,13 +20,13 @@ static void start_binder_thread_pool(void)
 {
     void *binder = android_dlopen("libbinder_ndk.so", RTLD_LAZY);
     if (!binder) {
-        fprintf(stderr, "camera2ndk-hybris: cannot open libbinder_ndk.so: %s\n", android_dlerror());
+        fprintf(stderr, "camera2ndk: cannot open libbinder_ndk.so: %s\n", android_dlerror());
         return;
     }
 
     void (*start)(void) = (void (*)(void))android_dlsym(binder, "ABinderProcess_startThreadPool");
     if (!start) {
-        fprintf(stderr, "camera2ndk-hybris: libbinder_ndk.so has no ABinderProcess_startThreadPool\n");
+        fprintf(stderr, "camera2ndk: libbinder_ndk.so has no ABinderProcess_startThreadPool\n");
         return;
     }
     start();
@@ -39,13 +39,13 @@ static void load(void)
     void *camera = android_dlopen("libcamera2ndk.so", RTLD_LAZY);
 
     if (!camera) {
-        fprintf(stderr, "camera2ndk-hybris: cannot open libcamera2ndk.so: %s\n", android_dlerror());
+        fprintf(stderr, "camera2ndk: cannot open libcamera2ndk.so: %s\n", android_dlerror());
         return;
     }
 
     void *media = android_dlopen("libmediandk.so", RTLD_LAZY);
     if (!media) {
-        fprintf(stderr, "camera2ndk-hybris: cannot open libmediandk.so: %s\n", android_dlerror());
+        fprintf(stderr, "camera2ndk: cannot open libmediandk.so: %s\n", android_dlerror());
         return;
     }
 
@@ -61,6 +61,6 @@ void *ndk_symbol(enum ndk_lib lib, const char *symbol)
 
     void *fn = handles[lib] ? android_dlsym(handles[lib], symbol) : NULL;
     if (debug)
-        fprintf(stderr, "camera2ndk-hybris: %-45s %s\n", symbol, fn ? "ok" : "MISSING");
+        fprintf(stderr, "camera2ndk: %-45s %s\n", symbol, fn ? "ok" : "MISSING");
     return fn;
 }
