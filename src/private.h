@@ -5,6 +5,7 @@
 #include <camera/NdkCameraManager.h>
 #include <camera/NdkCameraMetadata.h>
 #include <media/NdkImageReader.h>
+#include <camera/NdkCameraDevice.h>
 
 #define EXPORT __attribute__((visibility("default"))) // Only EXPORT visible
 
