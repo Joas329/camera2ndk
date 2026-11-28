@@ -26,6 +26,31 @@ FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
         (ACameraManager *manager, const char *camera_id, ACameraMetadata **characteristics),
         (manager, camera_id, characteristics))
 
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraManager_registerAvailabilityCallback,
+        (ACameraManager *manager, const ACameraManager_AvailabilityCallbacks *callback),
+        (manager, callback))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraManager_unregisterAvailabilityCallback,
+        (ACameraManager *manager, const ACameraManager_AvailabilityCallbacks *callback),
+        (manager, callback))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraManager_openCamera,
+        (ACameraManager *manager, const char *cameraId, ACameraDevice_StateCallbacks *callback, ACameraDevice **device),
+        (manager, cameraId, callback, device))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraManager_registerExtendedAvailabilityCallback,
+        (ACameraManager *manager, const ACameraManager_ExtendedAvailabilityCallbacks *callback),
+        (manager, callback))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraManager_unregisterExtendedAvailabilityCallback,
+        (ACameraManager *manager, const ACameraManager_ExtendedAvailabilityCallbacks *callback),
+        (manager, callback))
+
 /* camera/NdkCameraMetadata.h */
 FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
         ACameraMetadata_getConstEntry,
@@ -36,6 +61,21 @@ FORWARD_VOID(NDK_CAMERA,
         ACameraMetadata_free,
         (ACameraMetadata *metadata),
         (metadata))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraMetadata_getAllTags,
+        (const ACameraMetadata *metadata, int32_t *numEntries, const uint32_t **tags),
+        (metadata, numEntries, tags))
+
+FORWARD(NDK_CAMERA, ACameraMetadata*, NULL,
+        ACameraMetadata_copy,
+        (const ACameraMetadata *src),
+        (src))
+
+FORWARD(NDK_CAMERA, _Bool, false,
+        ACameraMetadata_isLogicalMultiCamera,
+        (const ACameraMetadata *staticMetadata, size_t *numPhysicalCameras, const char *const **physicalCameraIds),
+        (staticMetadata, numPhysicalCameras, physicalCameraIds))
 
 /* media/NdkImageReader.h */
 FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
