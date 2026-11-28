@@ -54,11 +54,11 @@ EXPORT camera_status_t ACameraManager_getCameraCharacteristics(ACameraManager *m
 
     if (ndk.ACameraManager_getCameraCharacteristics)
     {
-        ndk.ACameraManager_getCameraCharacteristics(manager, camera_id, characteristics);
+        return ndk.ACameraManager_getCameraCharacteristics(manager, camera_id, characteristics);
     }
     else
     {
-        ACAMERA_ERROR_UNSUPPORTED_OPERATION;
+        return ACAMERA_ERROR_UNSUPPORTED_OPERATION;
     }
 }
 
