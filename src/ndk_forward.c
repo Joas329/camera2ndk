@@ -83,6 +83,142 @@ FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
         (int32_t width, int32_t height, int32_t format, int32_t maxImages, AImageReader **reader),
         (width, height, format, maxImages, reader))
 
+FORWARD_VOID(NDK_MEDIA,
+        AImageReader_delete,
+        (AImageReader *reader),
+        (reader))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_getWindow,
+        (AImageReader *reader, ANativeWindow **window),
+        (reader, window))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_getWidth,
+        (const AImageReader *reader, int32_t *width),
+        (reader, width))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_getHeight,
+        (const AImageReader *reader, int32_t *height),
+        (reader, height))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_getFormat,
+        (const AImageReader *reader, int32_t *format),
+        (reader, format))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_getMaxImages,
+        (const AImageReader *reader, int32_t *maxImages),
+        (reader, maxImages))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_acquireNextImage,
+        (AImageReader *reader, AImage **image),
+        (reader, image))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_acquireLatestImage,
+        (AImageReader *reader, AImage **image),
+        (reader, image))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_setImageListener,
+        (AImageReader *reader, AImageReader_ImageListener *listener),
+        (reader, listener))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_newWithUsage,
+        (int32_t width, int32_t height, int32_t format, uint64_t usage, int32_t maxImages, AImageReader **reader),
+        (width, height, format, usage, maxImages, reader))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_newWithDataSpace,
+        (int32_t width, int32_t height, uint64_t usage, int32_t maxImages, uint32_t hardwareBufferFormat, int32_t dataSpace, AImageReader **reader),
+        (width, height, usage, maxImages, hardwareBufferFormat, dataSpace, reader))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_acquireNextImageAsync,
+        (AImageReader *reader, AImage **image, int *acquireFenceFd),
+        (reader, image, acquireFenceFd))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_acquireLatestImageAsync,
+        (AImageReader *reader, AImage **image, int *acquireFenceFd),
+        (reader, image, acquireFenceFd))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImageReader_setBufferRemovedListener,
+        (AImageReader *reader, AImageReader_BufferRemovedListener *listener),
+        (reader, listener))
+
+/* media/NdkImage.h */
+FORWARD_VOID(NDK_MEDIA,
+        AImage_delete,
+        (AImage *image),
+        (image))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getWidth,
+        (const AImage *image, int32_t *width),
+        (image, width))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getHeight,
+        (const AImage *image, int32_t *height),
+        (image, height))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getFormat,
+        (const AImage *image, int32_t *format),
+        (image, format))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getCropRect,
+        (const AImage *image, AImageCropRect *rect),
+        (image, rect))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getTimestamp,
+        (const AImage *image, int64_t *timestampNs),
+        (image, timestampNs))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getNumberOfPlanes,
+        (const AImage *image, int32_t *numPlanes),
+        (image, numPlanes))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getPlanePixelStride,
+        (const AImage *image, int planeIdx, int32_t *pixelStride),
+        (image, planeIdx, pixelStride))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getPlaneRowStride,
+        (const AImage *image, int planeIdx, int32_t *rowStride),
+        (image, planeIdx, rowStride))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getPlaneData,
+        (const AImage *image, int planeIdx, uint8_t **data, int *dataLength),
+        (image, planeIdx, data, dataLength))
+
+FORWARD_VOID(NDK_MEDIA,
+        AImage_deleteAsync,
+        (AImage *image, int releaseFenceFd),
+        (image, releaseFenceFd))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getHardwareBuffer,
+        (const AImage *image, AHardwareBuffer **buffer),
+        (image, buffer))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AImage_getDataSpace,
+        (const AImage *image, int32_t *dataSpace),
+        (image, dataSpace))
+
 /* camera/NdkCameraDevice.h */
 FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
         ACameraDevice_close,
