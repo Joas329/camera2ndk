@@ -244,3 +244,79 @@ FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
         ACaptureRequest_setEntry_physicalCamera_rational,
         (ACaptureRequest *request, const char *physicalId, uint32_t tag, uint32_t count, const ACameraMetadata_rational *data),
         (request, physicalId, tag, count, data))
+
+/* camera/NdkCameraCaptureSession.h */
+FORWARD_VOID(NDK_CAMERA,
+        ACameraCaptureSession_close,
+        (ACameraCaptureSession *session),
+        (session))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_getDevice,
+        (ACameraCaptureSession *session, ACameraDevice **device),
+        (session, device))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_capture,
+        (ACameraCaptureSession *session, ACameraCaptureSession_captureCallbacks *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_setRepeatingRequest,
+        (ACameraCaptureSession *session, ACameraCaptureSession_captureCallbacks *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_stopRepeating,
+        (ACameraCaptureSession *session),
+        (session))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_abortCaptures,
+        (ACameraCaptureSession *session),
+        (session))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_updateSharedOutput,
+        (ACameraCaptureSession *session, ACaptureSessionOutput *output),
+        (session, output))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_logicalCamera_capture,
+        (ACameraCaptureSession *session, ACameraCaptureSession_logicalCamera_captureCallbacks *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_logicalCamera_setRepeatingRequest,
+        (ACameraCaptureSession *session, ACameraCaptureSession_logicalCamera_captureCallbacks *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_captureV2,
+        (ACameraCaptureSession *session, ACameraCaptureSession_captureCallbacksV2 *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_setRepeatingRequestV2,
+        (ACameraCaptureSession *session, ACameraCaptureSession_captureCallbacksV2 *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_logicalCamera_captureV2,
+        (ACameraCaptureSession *session, ACameraCaptureSession_logicalCamera_captureCallbacksV2 *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_logicalCamera_setRepeatingRequestV2,
+        (ACameraCaptureSession *session, ACameraCaptureSession_logicalCamera_captureCallbacksV2 *callbacks, int numRequests, ACaptureRequest **requests, int *captureSequenceId),
+        (session, callbacks, numRequests, requests, captureSequenceId))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_setWindowPreparedCallback,
+        (ACameraCaptureSession *session, void *context, ACameraCaptureSession_prepareCallback callback),
+        (session, context, callback))
+
+FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
+        ACameraCaptureSession_prepareWindow,
+        (ACameraCaptureSession *session, ANativeWindow *window),
+        (session, window))
