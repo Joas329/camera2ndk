@@ -2,6 +2,7 @@
 #define PRIVATE_H
 
 #include "ndk_compat.h"
+#include <camera2/camera2.h>
 #include <camera/NdkCameraManager.h>
 #include <camera/NdkCameraMetadata.h>
 #include <media/NdkImageReader.h>
@@ -14,7 +15,7 @@
 /* The Android libraries functions are forwarded to. */
 enum ndk_lib {
     NDK_CAMERA, /* libcamera2ndk.so */
-    NDK_MEDIA,  /* libmediandk.so */
+    NDK_MEDIA, /* libmediandk.so */
 };
 
 /* Address of `symbol` in the device library `lib`, loading the libraries
@@ -43,5 +44,13 @@ void *ndk_symbol(enum ndk_lib lib, const char *symbol);
         if (fn) \
             fn args; \
     }
+
+struct camera2_manager {
+    ACameraManager *ndk;
+};
+
+struct camera2_metadata {
+    ACameraMetadata *ndk;
+};
 
 #endif /* PRIVATE_H */
