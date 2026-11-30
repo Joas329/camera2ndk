@@ -27,3 +27,8 @@ executable('probe', 'tools/probe.c',
   include_directories: [api_inc, ndk_inc],
   link_with: libcamera2ndk,
 )
+
+executable('open', 'tools/open.c',
+  include_directories: [api_inc, ndk_inc],
+  link_with: libcamera2ndk,
+)
