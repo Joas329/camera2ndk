@@ -53,4 +53,9 @@ struct camera2_metadata {
     ACameraMetadata *ndk;
 };
 
+struct camera2_device {
+    ACameraDevice *ndk;
+    camera2_device_listener_t listener;
+};
+
 #endif /* PRIVATE_H */

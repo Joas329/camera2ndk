@@ -68,6 +68,32 @@ void camera2_id_list_destroy(camera2_id_list_t *ids);
 // Static information about a camera. Free with camera2_metadata_destroy().
 camera_status_t camera2_manager_get_characteristics(camera2_manager_t *manager, const char *camera_id, camera2_metadata_t **characteristics);
 
+/**********/
+/* Device */
+/**********/
+struct camera2_device;
+typedef struct camera2_device camera2_device_t;
+
+// Same values as Android's ERROR_CAMERA_*.
+typedef enum camera2_device_error {
+    CAMERA2_DEVICE_ERROR_CAMERA_IN_USE = 1,
+    CAMERA2_DEVICE_ERROR_MAX_CAMERAS_IN_USE = 2,
+    CAMERA2_DEVICE_ERROR_CAMERA_DISABLED = 3,
+    CAMERA2_DEVICE_ERROR_CAMERA_DEVICE = 4,
+    CAMERA2_DEVICE_ERROR_CAMERA_SERVICE = 5,
+} camera2_device_error_t;
+
+typedef struct camera2_device_listener {
+    void *user_data;
+    void (*on_disconnected)(camera2_device_t *device, void *user_data);
+    void (*on_error)(camera2_device_t *device, camera2_device_error_t error, void *user_data);
+} camera2_device_listener_t;
+
+// Open a camera. Close it with camera2_device_close().
+camera_status_t camera2_manager_open_camera(camera2_manager_t *manager, const char *camera_id, const camera2_device_listener_t *listener, camera2_device_t **device);
+camera_status_t camera2_device_close(camera2_device_t *device);
+const char *camera2_device_get_id(const camera2_device_t *device);
+
 #ifdef __cplusplus
 }
 #endif
