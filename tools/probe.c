@@ -1,42 +1,41 @@
-#include "ndk_compat.h"
-#include <camera/NdkCameraManager.h>
-#include <camera/NdkCameraMetadata.h>
+#include <camera2/camera2.h>
 
 #include <stdio.h>
 
 int main(void)
 {
-    ACameraManager *mgr = ACameraManager_create();
-    if (!mgr) {
-        fprintf(stderr, "ACameraManager_create failed (run with CAMERA2NDK_HYBRIS_DEBUG=1)\n");
+    camera2_manager_t *manager = camera2_manager_new();
+    if (!manager) {
+        fprintf(stderr, "camera2_manager_new failed (run with CAMERA2NDK_HYBRIS_DEBUG=1)\n");
         return 1;
     }
 
-    ACameraIdList *ids = NULL;
-    camera_status_t st = ACameraManager_getCameraIdList(mgr, &ids);
-    if (st != ACAMERA_OK) {
-        fprintf(stderr, "getCameraIdList failed: %d\n", st);
+    camera2_id_list_t *ids = NULL;
+    camera_status_t status = camera2_manager_get_camera_ids(manager, &ids);
+    if (status != ACAMERA_OK) {
+        fprintf(stderr, "camera2_manager_get_camera_ids failed: %d\n", status);
         return 1;
     }
 
-    printf("%d camera(s)\n", ids->numCameras);
-    for (int i = 0; i < ids->numCameras; i++) {
-        ACameraMetadata *chars = NULL;
-        if (ACameraManager_getCameraCharacteristics(mgr, ids->cameraIds[i], &chars) != ACAMERA_OK)
+    printf("%d camera(s)\n", ids->count);
+    for (int i = 0; i < ids->count; i++) {
+        camera2_metadata_t *characteristics = NULL;
+        if (camera2_manager_get_characteristics(manager, ids->ids[i], &characteristics) != ACAMERA_OK)
             continue;
 
-        ACameraMetadata_const_entry facing = { 0 }, level = { 0 };
-        ACameraMetadata_getConstEntry(chars, ACAMERA_LENS_FACING, &facing);
-        ACameraMetadata_getConstEntry(chars, ACAMERA_INFO_SUPPORTED_HARDWARE_LEVEL, &level);
+        camera2_metadata_entry_t facing = { 0 }, level = { 0 };
+        camera2_metadata_get_entry(characteristics, ACAMERA_LENS_FACING, &facing);
+        camera2_metadata_get_entry(characteristics, ACAMERA_INFO_SUPPORTED_HARDWARE_LEVEL, &level);
 
-        /* raw values until names are added:
-         * facing 0=front 1=back 2=external
+        /* raw values: facing 0=front 1=back 2=external
          * level  0=LIMITED 1=FULL 2=LEGACY 3=LEVEL_3 4=EXTERNAL */
-        printf("camera %s: facing=%d hardware_level=%d\n", ids->cameraIds[i], facing.count ? facing.data.u8[0] : -1, level.count ? level.data.u8[0] : -1);
-        ACameraMetadata_free(chars);
+        printf("camera %s: facing=%d hardware_level=%d\n", ids->ids[i],
+               facing.count ? facing.data.u8[0] : -1,
+               level.count ? level.data.u8[0] : -1);
+        camera2_metadata_destroy(characteristics);
     }
 
-    ACameraManager_deleteCameraIdList(ids);
-    ACameraManager_delete(mgr);
+    camera2_id_list_destroy(ids);
+    camera2_manager_destroy(manager);
     return 0;
 }

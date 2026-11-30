@@ -23,6 +23,6 @@ libcamera2ndk = shared_library('camera2ndk',
 )
 
 executable('probe', 'tools/probe.c',
-  include_directories: ndk_inc,
+  include_directories: [api_inc, ndk_inc],
   link_with: libcamera2ndk,
 )
