@@ -6,12 +6,8 @@
 #define JNI_STUB_H
 
 typedef struct _jobject *jobject;
-#ifdef __cplusplus
-struct _JNIEnv;
-typedef _JNIEnv JNIEnv;
-#else
+
 struct JNINativeInterface;
 typedef const struct JNINativeInterface *JNIEnv;
-#endif
 
 #endif /* JNI_STUB_H */
