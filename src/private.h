@@ -58,4 +58,19 @@ struct camera2_device {
     camera2_device_listener_t listener;
 };
 
+struct camera2_request {
+    ACaptureRequest *ndk;
+};
+
+/**
+ * Fill a camera2 entry from Android's. Its data still points into Android's
+ * memory.
+ *
+ * @param entry Entry to fill
+ * @param e Android's entry
+ */
+void
+entry_from_ndk(camera2_metadata_entry_t *entry,
+               const ACameraMetadata_const_entry *e);
+
 #endif /* PRIVATE_H */

@@ -9,6 +9,16 @@ _Static_assert(sizeof(camera2_rational_t) == sizeof(ACameraMetadata_rational), "
 /************/
 /* Metadata */
 /************/
+void
+entry_from_ndk(camera2_metadata_entry_t *entry,
+               const ACameraMetadata_const_entry *e)
+{
+    entry->tag = e->tag;
+    entry->type = (camera2_type_t)e->type;
+    entry->count = e->count;
+    entry->data.u8 = e->data.u8;
+}
+
 EXPORT camera_status_t camera2_metadata_get_entry(const camera2_metadata_t *metadata, uint32_t tag, camera2_metadata_entry_t *entry)
 {
     if (!metadata || !entry)
@@ -20,10 +30,7 @@ EXPORT camera_status_t camera2_metadata_get_entry(const camera2_metadata_t *meta
     if (status != ACAMERA_OK)
         return status;
 
-    entry->tag = e.tag;
-    entry->type = (camera2_type_t)e.type;
-    entry->count = e.count;
-    entry->data.u8 = e.data.u8;
+    entry_from_ndk(entry, &e);
     return ACAMERA_OK;
 }
 

@@ -94,6 +94,243 @@ camera_status_t camera2_manager_open_camera(camera2_manager_t *manager, const ch
 camera_status_t camera2_device_close(camera2_device_t *device);
 const char *camera2_device_get_id(const camera2_device_t *device);
 
+/***********/
+/* Request */
+/***********/
+typedef struct camera2_request camera2_request_t;
+
+/**
+ * What a new request's settings are tuned for. Same values as Android's
+ * TEMPLATE_*.
+ */
+typedef enum camera2_request_template {
+    CAMERA2_TEMPLATE_PREVIEW = 1,
+    CAMERA2_TEMPLATE_STILL_CAPTURE = 2,
+    CAMERA2_TEMPLATE_RECORD = 3,
+    CAMERA2_TEMPLATE_VIDEO_SNAPSHOT = 4,
+    CAMERA2_TEMPLATE_ZERO_SHUTTER_LAG = 5,
+    CAMERA2_TEMPLATE_MANUAL = 6,
+} camera2_request_template_t;
+
+/**
+ * Create a capture request with the camera's defaults for a use case.
+ *
+ * @param device Camera device
+ * @param template_id Use case
+ * @param request Return location for the request, to free with camera2_request_destroy()
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_device_create_capture_request(const camera2_device_t *device,
+                                      camera2_request_template_t template_id,
+                                      camera2_request_t **request);
+
+/**
+ * Create a capture request that can also hold settings for the physical
+ * cameras behind a logical camera.
+ *
+ * @param device Camera device
+ * @param template_id Use case
+ * @param physical_ids Physical camera ids
+ * @param request Return location for the request, to free with camera2_request_destroy()
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_device_create_capture_request_with_physical_ids(const camera2_device_t *device,
+                                                        camera2_request_template_t template_id,
+                                                        const camera2_id_list_t *physical_ids,
+                                                        camera2_request_t **request);
+
+/**
+ * Free a capture request.
+ *
+ * @param request Request to free, may be NULL
+ */
+void
+camera2_request_destroy(camera2_request_t *request);
+
+/**
+ * Copy a capture request, with its settings, targets and user context.
+ *
+ * @param request Request to copy
+ * @return The copy, to free with camera2_request_destroy(), or NULL
+ */
+camera2_request_t *
+camera2_request_copy(const camera2_request_t *request);
+
+/**
+ * Read one setting of a request.
+ *
+ * @param request Capture request
+ * @param tag ACAMERA_* tag
+ * @param entry Return location for the entry
+ * @return ACAMERA_OK, or ACAMERA_ERROR_METADATA_NOT_FOUND if the tag is not set
+ */
+camera_status_t
+camera2_request_get_entry(const camera2_request_t *request,
+                          uint32_t tag,
+                          camera2_metadata_entry_t *entry);
+
+/**
+ * List the tags set in a request.
+ *
+ * @param request Capture request
+ * @param count Return location for the number of tags
+ * @param tags Return location for the tags, valid until the request changes
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_get_all_tags(const camera2_request_t *request,
+                             int32_t *count,
+                             const uint32_t **tags);
+
+/**
+ * Set a setting of a request. One function per value type; count 0 with
+ * data NULL removes the setting.
+ *
+ * @param request Capture request
+ * @param tag ACAMERA_* tag
+ * @param count Number of values
+ * @param data Values, copied
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_set_entry_u8(camera2_request_t *request,
+                             uint32_t tag,
+                             uint32_t count,
+                             const uint8_t *data);
+
+/** @copydoc camera2_request_set_entry_u8 */
+camera_status_t
+camera2_request_set_entry_i32(camera2_request_t *request,
+                              uint32_t tag,
+                              uint32_t count,
+                              const int32_t *data);
+
+/** @copydoc camera2_request_set_entry_u8 */
+camera_status_t
+camera2_request_set_entry_float(camera2_request_t *request,
+                                uint32_t tag,
+                                uint32_t count,
+                                const float *data);
+
+/** @copydoc camera2_request_set_entry_u8 */
+camera_status_t
+camera2_request_set_entry_i64(camera2_request_t *request,
+                              uint32_t tag,
+                              uint32_t count,
+                              const int64_t *data);
+
+/** @copydoc camera2_request_set_entry_u8 */
+camera_status_t
+camera2_request_set_entry_double(camera2_request_t *request,
+                                 uint32_t tag,
+                                 uint32_t count,
+                                 const double *data);
+
+/** @copydoc camera2_request_set_entry_u8 */
+camera_status_t
+camera2_request_set_entry_rational(camera2_request_t *request,
+                                   uint32_t tag,
+                                   uint32_t count,
+                                   const camera2_rational_t *data);
+
+/**
+ * Attach a pointer of the application's to a request. Capture callbacks
+ * receive a request carrying the same pointer.
+ *
+ * @param request Capture request
+ * @param context Pointer to attach
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_set_user_context(camera2_request_t *request,
+                                 void *context);
+
+/**
+ * Read the pointer attached with camera2_request_set_user_context().
+ *
+ * @param request Capture request
+ * @param context Return location for the pointer
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_get_user_context(const camera2_request_t *request,
+                                 void **context);
+
+/**
+ * Read one setting for a physical camera of a logical camera.
+ *
+ * @param request Request from camera2_device_create_capture_request_with_physical_ids()
+ * @param physical_id Physical camera id
+ * @param tag ACAMERA_* tag
+ * @param entry Return location for the entry
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_get_entry_physical_camera(const camera2_request_t *request,
+                                          const char *physical_id,
+                                          uint32_t tag,
+                                          camera2_metadata_entry_t *entry);
+
+/**
+ * Set a setting for a physical camera of a logical camera. One function per
+ * value type.
+ *
+ * @param request Request from camera2_device_create_capture_request_with_physical_ids()
+ * @param physical_id Physical camera id
+ * @param tag ACAMERA_* tag
+ * @param count Number of values
+ * @param data Values, copied
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_set_entry_physical_camera_u8(camera2_request_t *request,
+                                             const char *physical_id,
+                                             uint32_t tag,
+                                             uint32_t count,
+                                             const uint8_t *data);
+
+/** @copydoc camera2_request_set_entry_physical_camera_u8 */
+camera_status_t
+camera2_request_set_entry_physical_camera_i32(camera2_request_t *request,
+                                              const char *physical_id,
+                                              uint32_t tag,
+                                              uint32_t count,
+                                              const int32_t *data);
+
+/** @copydoc camera2_request_set_entry_physical_camera_u8 */
+camera_status_t
+camera2_request_set_entry_physical_camera_float(camera2_request_t *request,
+                                                const char *physical_id,
+                                                uint32_t tag,
+                                                uint32_t count,
+                                                const float *data);
+
+/** @copydoc camera2_request_set_entry_physical_camera_u8 */
+camera_status_t
+camera2_request_set_entry_physical_camera_i64(camera2_request_t *request,
+                                              const char *physical_id,
+                                              uint32_t tag,
+                                              uint32_t count,
+                                              const int64_t *data);
+
+/** @copydoc camera2_request_set_entry_physical_camera_u8 */
+camera_status_t
+camera2_request_set_entry_physical_camera_double(camera2_request_t *request,
+                                                 const char *physical_id,
+                                                 uint32_t tag,
+                                                 uint32_t count,
+                                                 const double *data);
+
+/** @copydoc camera2_request_set_entry_physical_camera_u8 */
+camera_status_t
+camera2_request_set_entry_physical_camera_rational(camera2_request_t *request,
+                                                   const char *physical_id,
+                                                   uint32_t tag,
+                                                   uint32_t count,
+                                                   const camera2_rational_t *data);
+
 #ifdef __cplusplus
 }
 #endif
