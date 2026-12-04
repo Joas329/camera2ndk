@@ -7,7 +7,7 @@
 #include "private.h"
 
 #include <stdlib.h>
- 
+
 _Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_IN_USE == (int)ERROR_CAMERA_IN_USE, "device error");
 _Static_assert((int)CAMERA2_DEVICE_ERROR_MAX_CAMERAS_IN_USE == (int)ERROR_MAX_CAMERAS_IN_USE, "device error");
 _Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_DISABLED == (int)ERROR_CAMERA_DISABLED, "device error");
@@ -17,7 +17,9 @@ _Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_SERVICE == (int)ERROR_CAMERA_SER
 /*************/
 /* Callbacks */
 /*************/
-static void on_disconnected(void *context, ACameraDevice *ndk)
+static void
+on_disconnected(void *context,
+                ACameraDevice *ndk)
 {
     (void)ndk;
     camera2_device_t *device = context;
@@ -26,7 +28,10 @@ static void on_disconnected(void *context, ACameraDevice *ndk)
         device->listener.on_disconnected(device, device->listener.user_data);
 }
 
-static void on_error(void *context, ACameraDevice *ndk, int error)
+static void
+on_error(void *context,
+         ACameraDevice *ndk,
+         int error)
 {
     (void)ndk;
     camera2_device_t *device = context;
@@ -38,7 +43,11 @@ static void on_error(void *context, ACameraDevice *ndk, int error)
 /**********/
 /* Device */
 /**********/
-EXPORT camera_status_t camera2_manager_open_camera(camera2_manager_t *manager, const char *camera_id, const camera2_device_listener_t *listener, camera2_device_t **device)
+EXPORT camera_status_t
+camera2_manager_open_camera(camera2_manager_t *manager,
+                            const char *camera_id,
+                            const camera2_device_listener_t *listener,
+                            camera2_device_t **device)
 {
     if (!manager || !camera_id || !device)
         return ACAMERA_ERROR_INVALID_PARAMETER;
@@ -59,8 +68,7 @@ EXPORT camera_status_t camera2_manager_open_camera(camera2_manager_t *manager, c
     };
     camera_status_t status = ACameraManager_openCamera(manager->ndk, camera_id, &callbacks, &d->ndk);
 
-    if (status != ACAMERA_OK)
-    {
+    if (status != ACAMERA_OK) {
         free(d);
         return status;
     }
@@ -69,7 +77,8 @@ EXPORT camera_status_t camera2_manager_open_camera(camera2_manager_t *manager, c
     return ACAMERA_OK;
 }
 
-EXPORT camera_status_t camera2_device_close(camera2_device_t *device)
+EXPORT camera_status_t
+camera2_device_close(camera2_device_t *device)
 {
     if (!device)
         return ACAMERA_ERROR_INVALID_PARAMETER;
@@ -80,7 +89,8 @@ EXPORT camera_status_t camera2_device_close(camera2_device_t *device)
     return status;
 }
 
-EXPORT const char *camera2_device_get_id(const camera2_device_t *device)
+EXPORT const char *
+camera2_device_get_id(const camera2_device_t *device)
 {
     if (!device)
         return NULL;
