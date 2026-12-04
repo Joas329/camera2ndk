@@ -9,3 +9,7 @@ executable('probe', 'probe.c',
 executable('open', 'open.c',
   dependencies: camera2ndk_dep,
 )
+
+executable('stream', 'stream.c',
+  dependencies: camera2ndk_dep,
+)
