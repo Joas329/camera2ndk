@@ -16,6 +16,8 @@
 #include <camera/NdkCaptureRequest.h>
 #include <camera/NdkCameraCaptureSession.h>
 
+#include <pthread.h>
+
 /* Only functions marked EXPORT are visible outside the library. */
 #define EXPORT __attribute__((visibility("default")))
 
@@ -79,8 +81,12 @@ ndk_symbol(enum ndk_lib lib,
             fn args; \
     }
 
+struct availability;
+
 struct camera2_manager {
     ACameraManager *ndk;
+    pthread_mutex_t lock;
+    struct availability *availability;
 };
 
 struct camera2_metadata {

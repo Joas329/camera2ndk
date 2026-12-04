@@ -84,6 +84,43 @@ camera2_metadata_get_entry(const camera2_metadata_t *metadata,
 void
 camera2_metadata_destroy(camera2_metadata_t *metadata);
 
+/**
+ * List the tags set in camera metadata.
+ *
+ * @param metadata Metadata to read
+ * @param count Return location for the number of tags
+ * @param tags Return location for the tags, valid as long as the metadata
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_metadata_get_all_tags(const camera2_metadata_t *metadata,
+                              int32_t *count,
+                              const uint32_t **tags);
+
+/**
+ * Copy camera metadata, for example to keep a capture result after its
+ * callback returns.
+ *
+ * @param metadata Metadata to copy
+ * @return The copy, to free with camera2_metadata_destroy(), or NULL
+ */
+camera2_metadata_t *
+camera2_metadata_copy(const camera2_metadata_t *metadata);
+
+/**
+ * Check whether a camera's characteristics describe a logical multi-camera
+ * and list its physical cameras.
+ *
+ * @param characteristics Characteristics from camera2_manager_get_characteristics()
+ * @param count Return location for the number of physical cameras
+ * @param physical_ids Return location for their ids, valid as long as the metadata
+ * @return true for a logical multi-camera
+ */
+bool
+camera2_metadata_is_logical_multi_camera(const camera2_metadata_t *characteristics,
+                                         size_t *count,
+                                         const char *const **physical_ids);
+
 /***********/
 /* Manager */
 /***********/
@@ -142,6 +179,72 @@ camera_status_t
 camera2_manager_get_characteristics(camera2_manager_t *manager,
                                     const char *camera_id,
                                     camera2_metadata_t **characteristics);
+
+typedef struct camera2_availability_listener {
+    void *user_data;
+    void (*on_camera_available)(const char *camera_id, void *user_data);
+    void (*on_camera_unavailable)(const char *camera_id, void *user_data);
+} camera2_availability_listener_t;
+
+typedef struct camera2_extended_availability_listener {
+    void *user_data;
+    void (*on_camera_available)(const char *camera_id, void *user_data);
+    void (*on_camera_unavailable)(const char *camera_id, void *user_data);
+    void (*on_camera_access_priorities_changed)(void *user_data);
+    void (*on_physical_camera_available)(const char *camera_id,
+                                         const char *physical_camera_id,
+                                         void *user_data);
+    void (*on_physical_camera_unavailable)(const char *camera_id,
+                                           const char *physical_camera_id,
+                                           void *user_data);
+} camera2_extended_availability_listener_t;
+
+/**
+ * Start calling a listener when cameras become available or unavailable.
+ * The current state of every camera is reported right away.
+ *
+ * @param manager Camera manager
+ * @param listener Listener, copied
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_manager_register_availability_callback(camera2_manager_t *manager,
+                                               const camera2_availability_listener_t *listener);
+
+/**
+ * Stop calling a listener registered with
+ * camera2_manager_register_availability_callback().
+ *
+ * @param manager Camera manager
+ * @param listener Listener with the same contents as when registered
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_manager_unregister_availability_callback(camera2_manager_t *manager,
+                                                 const camera2_availability_listener_t *listener);
+
+/**
+ * Start calling an extended availability listener.
+ *
+ * @param manager Camera manager
+ * @param listener Listener, copied
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_manager_register_extended_availability_callback(camera2_manager_t *manager,
+                                                        const camera2_extended_availability_listener_t *listener);
+
+/**
+ * Stop calling a listener registered with
+ * camera2_manager_register_extended_availability_callback().
+ *
+ * @param manager Camera manager
+ * @param listener Listener with the same contents as when registered
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_manager_unregister_extended_availability_callback(camera2_manager_t *manager,
+                                                          const camera2_extended_availability_listener_t *listener);
 
 /**********/
 /* Device */

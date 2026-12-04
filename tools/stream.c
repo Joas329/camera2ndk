@@ -77,7 +77,7 @@ on_image_available(camera2_image_reader_t *reader,
 {
     (void)user_data;
 
-    // Every acquired image has to be destroyed, or the reader runs out of buffers and the camera stops delivering frames. */
+    // Every acquired image has to be destroyed, or the reader runs out of buffers and the camera stops delivering frames.
     camera2_image_t *image = NULL;
     if (camera2_image_reader_acquire_latest_image(reader, &image) != AMEDIA_OK)
         return;
@@ -250,7 +250,7 @@ main(int argc,
 
     camera2_manager_t *manager = camera2_manager_new();
     if (!manager) {
-        fprintf(stderr, "copy: camera2_manager_new failed\n");
+        fprintf(stderr, "stream: camera2_manager_new failed\n");
         return 1;
     }
 
