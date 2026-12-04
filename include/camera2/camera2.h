@@ -835,4 +835,165 @@ media_status_t
 camera2_image_get_data_space(const camera2_image_t *image,
                              int32_t *data_space);
 
+/***********/
+/* Outputs */
+/***********/
+struct camera2_output_target;
+typedef struct camera2_output_target camera2_output_target_t;
+
+struct camera2_session_output;
+typedef struct camera2_session_output camera2_session_output_t;
+
+struct camera2_session_output_container;
+typedef struct camera2_session_output_container camera2_session_output_container_t;
+
+/**
+ * Create an output target: a window a capture request sends frames to.
+ *
+ * @param window Window from camera2_image_reader_get_window()
+ * @param target Return location for the target, to free with
+ *        camera2_output_target_destroy()
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_output_target_new(camera2_window_t *window,
+                          camera2_output_target_t **target);
+
+/**
+ * Free an output target.
+ *
+ * @param target Target to free, may be NULL
+ */
+void
+camera2_output_target_destroy(camera2_output_target_t *target);
+
+/**
+ * Make a request send frames to a target. The target's window must be an
+ * output of the session the request is submitted to.
+ *
+ * @param request Capture request
+ * @param target Output target
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_add_target(camera2_request_t *request,
+                           const camera2_output_target_t *target);
+
+/**
+ * Stop a request from sending frames to a target.
+ *
+ * @param request Capture request
+ * @param target Output target
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_request_remove_target(camera2_request_t *request,
+                              const camera2_output_target_t *target);
+
+/**
+ * Create a session output: a window a capture session is set up to draw into.
+ *
+ * @param window Window from camera2_image_reader_get_window()
+ * @param output Return location for the output, to free with
+ *        camera2_session_output_destroy()
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_output_new(camera2_window_t *window,
+                           camera2_session_output_t **output);
+
+/**
+ * Create a session output whose stream can be shared by several windows.
+ *
+ * @param window First window
+ * @param output Return location for the output
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_shared_output_new(camera2_window_t *window,
+                                  camera2_session_output_t **output);
+
+/**
+ * Add a window to a shared session output.
+ *
+ * @param output Output from camera2_session_shared_output_new()
+ * @param window Window to add
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_shared_output_add(camera2_session_output_t *output,
+                                  camera2_window_t *window);
+
+/**
+ * Remove a window from a shared session output.
+ *
+ * @param output Output from camera2_session_shared_output_new()
+ * @param window Window to remove
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_shared_output_remove(camera2_session_output_t *output,
+                                     camera2_window_t *window);
+
+/**
+ * Create a session output fed by one physical camera of a logical camera.
+ *
+ * @param window Window to draw into
+ * @param physical_id Physical camera id
+ * @param output Return location for the output
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_physical_output_new(camera2_window_t *window,
+                                    const char *physical_id,
+                                    camera2_session_output_t **output);
+
+/**
+ * Free a session output.
+ *
+ * @param output Output to free, may be NULL
+ */
+void
+camera2_session_output_destroy(camera2_session_output_t *output);
+
+/**
+ * Create an empty set of session outputs.
+ *
+ * @param container Return location for the set, to free with
+ *        camera2_session_output_container_destroy()
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_output_container_new(camera2_session_output_container_t **container);
+
+/**
+ * Free a set of session outputs. The outputs themselves are not freed.
+ *
+ * @param container Set to free, may be NULL
+ */
+void
+camera2_session_output_container_destroy(camera2_session_output_container_t *container);
+
+/**
+ * Add an output to a set.
+ *
+ * @param container Output set
+ * @param output Output to add
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_output_container_add(camera2_session_output_container_t *container,
+                                     const camera2_session_output_t *output);
+
+/**
+ * Remove an output from a set.
+ *
+ * @param container Output set
+ * @param output Output to remove
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_output_container_remove(camera2_session_output_container_t *container,
+                                        const camera2_session_output_t *output);
+
 #endif /* CAMERA2_H */

@@ -106,6 +106,18 @@ struct camera2_image {
     AImage *ndk;
 };
 
+struct camera2_output_target {
+    ACameraOutputTarget *ndk;
+};
+
+struct camera2_session_output {
+    ACaptureSessionOutput *ndk;
+};
+
+struct camera2_session_output_container {
+    ACaptureSessionOutputContainer *ndk;
+};
+
 /**
  * Fill a camera2 entry from Android's. Its data still points into Android's
  * memory.
