@@ -7,9 +7,19 @@
 #include <camera/NdkCameraError.h>
 #include <camera/NdkCameraMetadataTags.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+/**
+ * @file camera2.h
+ *
+ * Camera2 NDK for glibc programs. Every function maps to one function of
+ * Android's camera NDK (libcamera2ndk.so), which is loaded through libhybris
+ * the first time any function is called.
+ *
+ * Status codes (camera_status_t) and metadata tags (ACAMERA_*) are
+ * Android's. Handles are opaque, the types the application reads are the
+ * library's own.
+ *
+ * Callbacks run on binder threads, not on the thread that registered them.
+ */
 
 /************/
 /* Metadata */
@@ -45,8 +55,26 @@ typedef struct camera2_metadata_entry {
 struct camera2_metadata;
 typedef struct camera2_metadata camera2_metadata_t;
 
-camera_status_t camera2_metadata_get_entry(const camera2_metadata_t *metadata, uint32_t tag, camera2_metadata_entry_t *entry);
-void camera2_metadata_destroy(camera2_metadata_t *metadata);
+/**
+ * Read one entry of camera metadata.
+ *
+ * @param metadata Metadata to read
+ * @param tag ACAMERA_* tag of the entry
+ * @param entry Return location for the entry
+ * @return ACAMERA_OK, or ACAMERA_ERROR_METADATA_NOT_FOUND if the tag is not set
+ */
+camera_status_t
+camera2_metadata_get_entry(const camera2_metadata_t *metadata,
+                           uint32_t tag,
+                           camera2_metadata_entry_t *entry);
+
+/**
+ * Free camera metadata.
+ *
+ * @param metadata Metadata to free, may be NULL
+ */
+void
+camera2_metadata_destroy(camera2_metadata_t *metadata);
 
 /***********/
 /* Manager */
@@ -59,14 +87,53 @@ typedef struct camera2_id_list {
     char **ids;
 } camera2_id_list_t;
 
-camera2_manager_t *camera2_manager_new(void);
-void camera2_manager_destroy(camera2_manager_t *manager);
+/**
+ * Connect to the camera service.
+ *
+ * @return Manager on success, NULL if the Android libraries cannot be loaded
+ */
+camera2_manager_t *
+camera2_manager_new(void);
 
-camera_status_t camera2_manager_get_camera_ids(camera2_manager_t *manager, camera2_id_list_t **ids);
-void camera2_id_list_destroy(camera2_id_list_t *ids);
+/**
+ * Disconnect from the camera service.
+ *
+ * @param manager Manager to free, may be NULL
+ */
+void
+camera2_manager_destroy(camera2_manager_t *manager);
 
-// Static information about a camera. Free with camera2_metadata_destroy().
-camera_status_t camera2_manager_get_characteristics(camera2_manager_t *manager, const char *camera_id, camera2_metadata_t **characteristics);
+/**
+ * List the cameras present.
+ *
+ * @param manager Camera manager
+ * @param ids Return location for the list
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_manager_get_camera_ids(camera2_manager_t *manager,
+                               camera2_id_list_t **ids);
+
+/**
+ * Free a camera id list.
+ *
+ * @param ids List to free, may be NULL
+ */
+void
+camera2_id_list_destroy(camera2_id_list_t *ids);
+
+/**
+ * Read the static information about a camera.
+ *
+ * @param manager Camera manager
+ * @param camera_id Camera id
+ * @param characteristics Return location for the characteristics, to free with camera2_metadata_destroy()
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_manager_get_characteristics(camera2_manager_t *manager,
+                                    const char *camera_id,
+                                    camera2_metadata_t **characteristics);
 
 /**********/
 /* Device */
@@ -74,7 +141,6 @@ camera_status_t camera2_manager_get_characteristics(camera2_manager_t *manager, 
 struct camera2_device;
 typedef struct camera2_device camera2_device_t;
 
-// Same values as Android's ERROR_CAMERA_*.
 typedef enum camera2_device_error {
     CAMERA2_DEVICE_ERROR_CAMERA_IN_USE = 1,
     CAMERA2_DEVICE_ERROR_MAX_CAMERAS_IN_USE = 2,
@@ -86,23 +152,50 @@ typedef enum camera2_device_error {
 typedef struct camera2_device_listener {
     void *user_data;
     void (*on_disconnected)(camera2_device_t *device, void *user_data);
-    void (*on_error)(camera2_device_t *device, camera2_device_error_t error, void *user_data);
+    void (*on_error)(camera2_device_t *device,
+                     camera2_device_error_t error,
+                     void *user_data);
 } camera2_device_listener_t;
 
-// Open a camera. Close it with camera2_device_close().
-camera_status_t camera2_manager_open_camera(camera2_manager_t *manager, const char *camera_id, const camera2_device_listener_t *listener, camera2_device_t **device);
-camera_status_t camera2_device_close(camera2_device_t *device);
-const char *camera2_device_get_id(const camera2_device_t *device);
+/**
+ * Open a camera.
+ *
+ * @param manager Camera manager
+ * @param camera_id Camera id
+ * @param listener Listener, copied, or NULL
+ * @param device Return location for the device, to close with camera2_device_close()
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_manager_open_camera(camera2_manager_t *manager,
+                            const char *camera_id,
+                            const camera2_device_listener_t *listener,
+                            camera2_device_t **device);
+
+/**
+ * Close a camera and free the device.
+ *
+ * @param device Device to close
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_device_close(camera2_device_t *device);
+
+/**
+ * Get the id of an open camera.
+ *
+ * @param device Camera device
+ * @return Camera id, valid until the device is closed, or NULL
+ */
+const char *
+camera2_device_get_id(const camera2_device_t *device);
 
 /***********/
 /* Request */
 /***********/
+struct camera2_request;
 typedef struct camera2_request camera2_request_t;
 
-/**
- * What a new request's settings are tuned for. Same values as Android's
- * TEMPLATE_*.
- */
 typedef enum camera2_request_template {
     CAMERA2_TEMPLATE_PREVIEW = 1,
     CAMERA2_TEMPLATE_STILL_CAPTURE = 2,
@@ -185,7 +278,7 @@ camera2_request_get_all_tags(const camera2_request_t *request,
                              const uint32_t **tags);
 
 /**
- * Set a setting of a request. One function per value type; count 0 with
+ * Set a setting of a request. One function per value type, count 0 with
  * data NULL removes the setting.
  *
  * @param request Capture request
@@ -330,9 +423,5 @@ camera2_request_set_entry_physical_camera_rational(camera2_request_t *request,
                                                    uint32_t tag,
                                                    uint32_t count,
                                                    const camera2_rational_t *data);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* CAMERA2_H */

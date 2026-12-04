@@ -10,7 +10,8 @@
 #include <camera/NdkCaptureRequest.h>
 #include <camera/NdkCameraCaptureSession.h>
 
-#define EXPORT __attribute__((visibility("default"))) // Only EXPORT visible
+/* Only functions marked EXPORT are visible outside the library. */
+#define EXPORT __attribute__((visibility("default")))
 
 /* The Android libraries functions are forwarded to. */
 enum ndk_lib {
@@ -18,11 +19,30 @@ enum ndk_lib {
     NDK_MEDIA, /* libmediandk.so */
 };
 
-/* Address of `symbol` in the device library `lib`, loading the libraries
- * on first use. NULL if the device does not provide it. */
-void *ndk_symbol(enum ndk_lib lib, const char *symbol);
+/**
+ * Look up a function in the device's Android libraries, loading the
+ * libraries on first use.
+ *
+ * @param lib Library the function is in
+ * @param symbol Name of the function
+ * @return Address of the function, or NULL if the device does not provide it
+ */
+void *
+ndk_symbol(enum ndk_lib lib,
+           const char *symbol);
 
-// Define an exported function that forwards to the device's NDK, or returns "fail" if the device does not provide it.
+/**
+ * Define an exported function that forwards to the device's NDK, or returns
+ * fail if the device does not provide it. The address is looked up on the
+ * first call and kept for later ones.
+ *
+ * @param lib Library the function is in
+ * @param ret Return type
+ * @param fail Value returned when the function is missing
+ * @param name Name of the Android function
+ * @param params Parameter list, in parentheses
+ * @param args Argument list passed on, in parentheses
+ */
 #define FORWARD(lib, ret, fail, name, params, args) \
     EXPORT ret name params \
     { \
@@ -34,7 +54,15 @@ void *ndk_symbol(enum ndk_lib lib, const char *symbol);
         return fn args; \
     }
 
-// Same for functions returning void: a missing one does nothing.
+/**
+ * Same as FORWARD() for functions returning void: a missing one does
+ * nothing.
+ *
+ * @param lib Library the function is in
+ * @param name Name of the Android function
+ * @param params Parameter list, in parentheses
+ * @param args Argument list passed on, in parentheses
+ */
 #define FORWARD_VOID(lib, name, params, args) \
     EXPORT void name params \
     { \
