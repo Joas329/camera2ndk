@@ -8,6 +8,7 @@
 #define CAMERA2_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include <camera/NdkCameraError.h>
@@ -995,5 +996,350 @@ camera2_session_output_container_add(camera2_session_output_container_t *contain
 camera_status_t
 camera2_session_output_container_remove(camera2_session_output_container_t *container,
                                         const camera2_session_output_t *output);
+
+/***********/
+/* Session */
+/***********/
+struct camera2_session;
+typedef struct camera2_session camera2_session_t;
+
+typedef struct camera2_session_listener {
+    void *user_data;
+    void (*on_closed)(camera2_session_t *session, void *user_data);
+    void (*on_ready)(camera2_session_t *session, void *user_data);
+    void (*on_active)(camera2_session_t *session, void *user_data);
+} camera2_session_listener_t;
+
+typedef enum camera2_capture_failure_reason {
+    CAMERA2_CAPTURE_FAILURE_REASON_FLUSHED = 0,
+    CAMERA2_CAPTURE_FAILURE_REASON_ERROR = 1,
+} camera2_capture_failure_reason_t;
+
+/** Sequence id when a capture could not be submitted. */
+#define CAMERA2_CAPTURE_SEQUENCE_ID_NONE (-1)
+
+typedef struct camera2_capture_failure {
+    int64_t frame_number;
+    camera2_capture_failure_reason_t reason;
+    int sequence_id;
+    bool was_image_captured;
+    const char *physical_camera_id;  /**< failing physical camera, or NULL */
+} camera2_capture_failure_t;
+
+typedef struct camera2_capture_listener {
+    void *user_data;
+    void (*on_started)(camera2_session_t *session,
+                       const camera2_request_t *request,
+                       int64_t timestamp,
+                       int64_t frame_number,
+                       void *user_data);
+    void (*on_progressed)(camera2_session_t *session,
+                          camera2_request_t *request,
+                          const camera2_metadata_t *result,
+                          void *user_data);
+    void (*on_completed)(camera2_session_t *session,
+                         camera2_request_t *request,
+                         const camera2_metadata_t *result,
+                         void *user_data);
+    void (*on_logical_completed)(camera2_session_t *session,
+                                 camera2_request_t *request,
+                                 const camera2_metadata_t *result,
+                                 size_t physical_count,
+                                 const char **physical_ids,
+                                 const camera2_metadata_t **physical_results,
+                                 void *user_data);
+    void (*on_failed)(camera2_session_t *session,
+                      camera2_request_t *request,
+                      const camera2_capture_failure_t *failure,
+                      void *user_data);
+    void (*on_sequence_completed)(camera2_session_t *session,
+                                  int sequence_id,
+                                  int64_t frame_number,
+                                  void *user_data);
+    void (*on_sequence_aborted)(camera2_session_t *session,
+                                int sequence_id,
+                                void *user_data);
+    void (*on_buffer_lost)(camera2_session_t *session,
+                           camera2_request_t *request,
+                           camera2_window_t *window,
+                           int64_t frame_number,
+                           void *user_data);
+} camera2_capture_listener_t;
+
+typedef void (*camera2_window_prepared_callback_t)(camera2_session_t *session,
+                                                   camera2_window_t *window,
+                                                   void *user_data);
+
+/**
+ * Create a capture session drawing into a set of outputs. A device has one
+ * session at a time: creating one closes the previous one.
+ *
+ * @param device Camera device
+ * @param outputs Outputs of the session
+ * @param listener Listener, copied, or NULL
+ * @param session Return location for the session, it is freed after
+ *        on_closed, once camera2_session_close() was called or the device
+ *        closed
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_device_create_capture_session(camera2_device_t *device,
+                                      const camera2_session_output_container_t *outputs,
+                                      const camera2_session_listener_t *listener,
+                                      camera2_session_t **session);
+
+/**
+ * Create a capture session with settings that are expensive to change
+ * later, from the camera's ACAMERA_REQUEST_AVAILABLE_SESSION_KEYS.
+ *
+ * @param device Camera device
+ * @param outputs Outputs of the session
+ * @param parameters Request holding the session settings
+ * @param listener Listener, copied, or NULL
+ * @param session Return location for the session
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_device_create_capture_session_with_session_parameters(camera2_device_t *device,
+                                                              const camera2_session_output_container_t *outputs,
+                                                              const camera2_request_t *parameters,
+                                                              const camera2_session_listener_t *listener,
+                                                              camera2_session_t **session);
+
+/**
+ * Check whether a camera supports a set of outputs, without creating a
+ * session.
+ *
+ * @param device Camera device
+ * @param outputs Outputs to check
+ * @return ACAMERA_OK if supported, ACAMERA_ERROR_STREAM_CONFIGURE_FAIL if
+ *         not, or ACAMERA_ERROR_UNSUPPORTED_OPERATION if the camera cannot tell
+ */
+camera_status_t
+camera2_device_is_session_configuration_supported(const camera2_device_t *device,
+                                                  const camera2_session_output_container_t *outputs);
+
+/**
+ * Close a session. Repeating requests stop, submitted captures finish, then
+ * on_closed is called and the session is freed.
+ *
+ * @param session Session to close
+ */
+void
+camera2_session_close(camera2_session_t *session);
+
+/**
+ * Get the device a session belongs to.
+ *
+ * @param session Capture session
+ * @param device Return location for the device
+ * @return ACAMERA_OK on success or ACAMERA_ERROR_SESSION_CLOSED
+ */
+camera_status_t
+camera2_session_get_device(camera2_session_t *session,
+                           camera2_device_t **device);
+
+/**
+ * Submit requests to be captured once each, in order.
+ *
+ * Progress is reported through the listener: on_started, on_completed or
+ * on_failed for each capture, then on_sequence_completed or
+ * on_sequence_aborted once for the whole sequence. The request and result
+ * passed to these callbacks are valid only while the callback runs, copy the
+ * result with camera2_metadata_copy() to keep it. on_started gets -1 as frame
+ * number, the _v2 variants give the real one.
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_capture(camera2_session_t *session,
+                        const camera2_capture_listener_t *listener,
+                        int count,
+                        camera2_request_t **requests,
+                        int *sequence_id);
+
+/**
+ * Capture requests over and over, replacing any previous repeating request.
+ * Progress is reported as for camera2_session_capture().
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_set_repeating_request(camera2_session_t *session,
+                                      const camera2_capture_listener_t *listener,
+                                      int count,
+                                      camera2_request_t **requests,
+                                      int *sequence_id);
+
+/**
+ * Stop the repeating request.
+ *
+ * @param session Capture session
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_stop_repeating(camera2_session_t *session);
+
+/**
+ * Drop all pending and repeating captures as fast as possible.
+ *
+ * @param session Capture session
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_abort_captures(camera2_session_t *session);
+
+/**
+ * Apply changes made to a shared output to a running session.
+ *
+ * @param session Capture session
+ * @param output Shared output of the session
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_update_shared_output(camera2_session_t *session,
+                                     camera2_session_output_t *output);
+
+/**
+ * Like camera2_session_capture(), with results of the physical cameras of a
+ * logical camera through on_logical_completed.
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_logical_camera_capture(camera2_session_t *session,
+                                       const camera2_capture_listener_t *listener,
+                                       int count,
+                                       camera2_request_t **requests,
+                                       int *sequence_id);
+
+/**
+ * Like camera2_session_set_repeating_request(), with results of the
+ * physical cameras of a logical camera through on_logical_completed.
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_logical_camera_set_repeating_request(camera2_session_t *session,
+                                                     const camera2_capture_listener_t *listener,
+                                                     int count,
+                                                     camera2_request_t **requests,
+                                                     int *sequence_id);
+
+/**
+ * Like camera2_session_capture(), with the frame number in on_started.
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_capture_v2(camera2_session_t *session,
+                           const camera2_capture_listener_t *listener,
+                           int count,
+                           camera2_request_t **requests,
+                           int *sequence_id);
+
+/**
+ * Like camera2_session_set_repeating_request(), with the frame number in
+ * on_started.
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_set_repeating_request_v2(camera2_session_t *session,
+                                         const camera2_capture_listener_t *listener,
+                                         int count,
+                                         camera2_request_t **requests,
+                                         int *sequence_id);
+
+/**
+ * Like camera2_session_logical_camera_capture(), with the frame number in
+ * on_started.
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_logical_camera_capture_v2(camera2_session_t *session,
+                                          const camera2_capture_listener_t *listener,
+                                          int count,
+                                          camera2_request_t **requests,
+                                          int *sequence_id);
+
+/**
+ * Like camera2_session_logical_camera_set_repeating_request(), with the
+ * frame number in on_started.
+ *
+ * @param session Capture session
+ * @param listener Listener for these captures, copied, or NULL
+ * @param count Number of requests
+ * @param requests Requests, read during the call
+ * @param sequence_id Return location for the sequence id, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_logical_camera_set_repeating_request_v2(camera2_session_t *session,
+                                                        const camera2_capture_listener_t *listener,
+                                                        int count,
+                                                        camera2_request_t **requests,
+                                                        int *sequence_id);
+
+/**
+ * Set the function called when camera2_session_prepare_window() finishes.
+ *
+ * @param session Capture session
+ * @param user_data Passed to the callback
+ * @param callback Callback, or NULL
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_set_window_prepared_callback(camera2_session_t *session,
+                                             void *user_data,
+                                             camera2_window_prepared_callback_t callback);
+
+/**
+ * Allocate the buffers of an output ahead of its first capture, to avoid a
+ * delay then.
+ *
+ * @param session Capture session
+ * @param window Window of one of the session's outputs
+ * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ */
+camera_status_t
+camera2_session_prepare_window(camera2_session_t *session,
+                               camera2_window_t *window);
 
 #endif /* CAMERA2_H */
