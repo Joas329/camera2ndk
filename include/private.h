@@ -52,7 +52,7 @@ ndk_symbol(enum ndk_lib lib,
  * @param args Argument list passed on, in parentheses
  */
 #define FORWARD(lib, ret, fail, name, params, args) \
-    EXPORT ret name params \
+    ret name params \
     { \
         static __typeof__(&name) fn; \
         if (!fn) \
@@ -72,7 +72,7 @@ ndk_symbol(enum ndk_lib lib,
  * @param args Argument list passed on, in parentheses
  */
 #define FORWARD_VOID(lib, name, params, args) \
-    EXPORT void name params \
+    void name params \
     { \
         static __typeof__(&name) fn; \
         if (!fn) \
