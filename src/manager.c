@@ -26,7 +26,10 @@ entry_from_ndk(camera2_metadata_entry_t *entry,
     entry->data.u8 = e->data.u8;
 }
 
-EXPORT camera_status_t camera2_metadata_get_entry(const camera2_metadata_t *metadata, uint32_t tag, camera2_metadata_entry_t *entry)
+EXPORT camera_status_t
+camera2_metadata_get_entry(const camera2_metadata_t *metadata,
+                           uint32_t tag,
+                           camera2_metadata_entry_t *entry)
 {
     if (!metadata || !entry)
         return ACAMERA_ERROR_INVALID_PARAMETER;
@@ -41,7 +44,8 @@ EXPORT camera_status_t camera2_metadata_get_entry(const camera2_metadata_t *meta
     return ACAMERA_OK;
 }
 
-EXPORT void camera2_metadata_destroy(camera2_metadata_t *metadata)
+EXPORT void
+camera2_metadata_destroy(camera2_metadata_t *metadata)
 {
     if (!metadata)
         return;
@@ -250,15 +254,15 @@ extend(const camera2_availability_listener_t *listener)
     };
 }
 
-EXPORT camera2_manager_t *camera2_manager_new(void)
+EXPORT camera2_manager_t *
+camera2_manager_new(void)
 {
     ACameraManager *ndk = ACameraManager_create();
     if (!ndk)
         return NULL;
 
     camera2_manager_t *manager = calloc(1, sizeof(*manager));
-    if (!manager)
-    {
+    if (!manager) {
         ACameraManager_delete(ndk);
         return NULL;
     }
@@ -267,7 +271,8 @@ EXPORT camera2_manager_t *camera2_manager_new(void)
     return manager;
 }
 
-EXPORT void camera2_manager_destroy(camera2_manager_t *manager)
+EXPORT void
+camera2_manager_destroy(camera2_manager_t *manager)
 {
     if (!manager)
         return;
@@ -283,7 +288,9 @@ EXPORT void camera2_manager_destroy(camera2_manager_t *manager)
     free(manager);
 }
 
-EXPORT camera_status_t camera2_manager_get_camera_ids(camera2_manager_t *manager, camera2_id_list_t **ids)
+EXPORT camera_status_t
+camera2_manager_get_camera_ids(camera2_manager_t *manager,
+                               camera2_id_list_t **ids)
 {
     if (!manager || !ids)
         return ACAMERA_ERROR_INVALID_PARAMETER;
@@ -298,8 +305,7 @@ EXPORT camera_status_t camera2_manager_get_camera_ids(camera2_manager_t *manager
     if (list)
         list->ids = calloc(ndk->numCameras > 0 ? ndk->numCameras : 1, sizeof(char *));
 
-    if (!list || !list->ids)
-    {
+    if (!list || !list->ids) {
         free(list);
         ACameraManager_deleteCameraIdList(ndk);
         return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
@@ -314,7 +320,8 @@ EXPORT camera_status_t camera2_manager_get_camera_ids(camera2_manager_t *manager
     return ACAMERA_OK;
 }
 
-EXPORT void camera2_id_list_destroy(camera2_id_list_t *ids)
+EXPORT void
+camera2_id_list_destroy(camera2_id_list_t *ids)
 {
     if (!ids)
         return;
@@ -326,7 +333,10 @@ EXPORT void camera2_id_list_destroy(camera2_id_list_t *ids)
     free(ids);
 }
 
-EXPORT camera_status_t camera2_manager_get_characteristics(camera2_manager_t *manager, const char *camera_id, camera2_metadata_t **characteristics)
+EXPORT camera_status_t
+camera2_manager_get_characteristics(camera2_manager_t *manager,
+                                    const char *camera_id,
+                                    camera2_metadata_t **characteristics)
 {
     if (!manager || !camera_id || !characteristics)
         return ACAMERA_ERROR_INVALID_PARAMETER;
@@ -339,8 +349,7 @@ EXPORT camera_status_t camera2_manager_get_characteristics(camera2_manager_t *ma
 
     camera2_metadata_t *metadata = calloc(1, sizeof(*metadata));
 
-    if (!metadata)
-    {
+    if (!metadata) {
         ACameraMetadata_free(ndk);
         return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
     }
