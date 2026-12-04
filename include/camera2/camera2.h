@@ -12,16 +12,17 @@
 
 #include <camera/NdkCameraError.h>
 #include <camera/NdkCameraMetadataTags.h>
+#include <media/NdkMediaError.h>
 
 /**
  * @file camera2.h
  *
  * Camera2 NDK for glibc programs. Every function maps to one function of
- * Android's camera NDK (libcamera2ndk.so), which is loaded through libhybris
- * the first time any function is called.
+ * Android's camera NDK (libcamera2ndk.so) or media NDK (libmediandk.so),
+ * which are loaded through libhybris the first time any function is called.
  *
- * Status codes (camera_status_t) and metadata tags (ACAMERA_*) are
- * Android's. Handles are opaque, the types the application reads are the
+ * Status codes (camera_status_t, media_status_t) and metadata tags
+ * (ACAMERA_*) are Android's. Handles are opaque, the types the application reads are the
  * library's own.
  *
  * Callbacks run on binder threads, not on the thread that registered them.
@@ -429,5 +430,409 @@ camera2_request_set_entry_physical_camera_rational(camera2_request_t *request,
                                                    uint32_t tag,
                                                    uint32_t count,
                                                    const camera2_rational_t *data);
+
+/****************/
+/* Image reader */
+/****************/
+struct camera2_image_reader;
+typedef struct camera2_image_reader camera2_image_reader_t;
+
+struct camera2_image;
+typedef struct camera2_image camera2_image_t;
+
+struct camera2_window;
+typedef struct camera2_window camera2_window_t;
+
+struct camera2_hardware_buffer;
+typedef struct camera2_hardware_buffer camera2_hardware_buffer_t;
+
+typedef enum camera2_image_format {
+    CAMERA2_IMAGE_FORMAT_RGBA_8888 = 0x1,
+    CAMERA2_IMAGE_FORMAT_RGBX_8888 = 0x2,
+    CAMERA2_IMAGE_FORMAT_RGB_888 = 0x3,
+    CAMERA2_IMAGE_FORMAT_RGB_565 = 0x4,
+    CAMERA2_IMAGE_FORMAT_RGBA_FP16 = 0x16,
+    CAMERA2_IMAGE_FORMAT_RAW16 = 0x20,
+    CAMERA2_IMAGE_FORMAT_PRIVATE = 0x22,
+    CAMERA2_IMAGE_FORMAT_YUV_420_888 = 0x23,
+    CAMERA2_IMAGE_FORMAT_RAW_PRIVATE = 0x24,
+    CAMERA2_IMAGE_FORMAT_RAW10 = 0x25,
+    CAMERA2_IMAGE_FORMAT_RAW12 = 0x26,
+    CAMERA2_IMAGE_FORMAT_JPEG = 0x100,
+    CAMERA2_IMAGE_FORMAT_DEPTH_POINT_CLOUD = 0x101,
+    CAMERA2_IMAGE_FORMAT_Y8 = 0x20203859,
+    CAMERA2_IMAGE_FORMAT_DEPTH16 = 0x44363159,
+    CAMERA2_IMAGE_FORMAT_HEIC = 0x48454946,
+    CAMERA2_IMAGE_FORMAT_DEPTH_JPEG = 0x69656963,
+} camera2_image_format_t;
+
+typedef struct camera2_rect {
+    int32_t left;
+    int32_t top;
+    int32_t right;
+    int32_t bottom;
+} camera2_rect_t;
+
+typedef struct camera2_image_listener {
+    void *user_data;
+    void (*on_image_available)(camera2_image_reader_t *reader, void *user_data);
+} camera2_image_listener_t;
+
+typedef struct camera2_buffer_removed_listener {
+    void *user_data;
+    void (*on_buffer_removed)(camera2_image_reader_t *reader,
+                              camera2_hardware_buffer_t *buffer,
+                              void *user_data);
+} camera2_buffer_removed_listener_t;
+
+/**
+ * Create an image reader, a queue of max_images buffers the camera writes
+ * frames into.
+ *
+ * @param width Width in pixels
+ * @param height Height in pixels
+ * @param format A camera2_image_format_t value
+ * @param max_images Most images the application holds at once
+ * @param reader Return location for the reader, to free with
+ *        camera2_image_reader_destroy()
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_new(int32_t width,
+                         int32_t height,
+                         int32_t format,
+                         int32_t max_images,
+                         camera2_image_reader_t **reader);
+
+/**
+ * Create an image reader with explicit buffer usage flags.
+ *
+ * @param width Width in pixels
+ * @param height Height in pixels
+ * @param format A camera2_image_format_t value
+ * @param usage Android AHARDWAREBUFFER_USAGE_* flags
+ * @param max_images Most images the application holds at once
+ * @param reader Return location for the reader
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_new_with_usage(int32_t width,
+                                    int32_t height,
+                                    int32_t format,
+                                    uint64_t usage,
+                                    int32_t max_images,
+                                    camera2_image_reader_t **reader);
+
+/**
+ * Create an image reader from a hardware buffer format and data space.
+ *
+ * @param width Width in pixels
+ * @param height Height in pixels
+ * @param usage Android AHARDWAREBUFFER_USAGE_* flags
+ * @param max_images Most images the application holds at once
+ * @param hardware_buffer_format Android AHARDWAREBUFFER_FORMAT_* value
+ * @param data_space Android ADATASPACE_* value
+ * @param reader Return location for the reader
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_new_with_data_space(int32_t width,
+                                         int32_t height,
+                                         uint64_t usage,
+                                         int32_t max_images,
+                                         uint32_t hardware_buffer_format,
+                                         int32_t data_space,
+                                         camera2_image_reader_t **reader);
+
+/**
+ * Free an image reader. Its images must be destroyed first.
+ *
+ * @param reader Reader to free, may be NULL
+ */
+void
+camera2_image_reader_destroy(camera2_image_reader_t *reader);
+
+/**
+ * Get the window the camera draws into.
+ *
+ * @param reader Image reader
+ * @param window Return location for the window, owned by the reader
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_get_window(camera2_image_reader_t *reader,
+                                camera2_window_t **window);
+
+/**
+ * Get the width a reader was created with.
+ *
+ * @param reader Image reader
+ * @param width Return location for the width
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_get_width(const camera2_image_reader_t *reader,
+                               int32_t *width);
+
+/**
+ * Get the height a reader was created with.
+ *
+ * @param reader Image reader
+ * @param height Return location for the height
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_get_height(const camera2_image_reader_t *reader,
+                                int32_t *height);
+
+/**
+ * Get the format a reader was created with.
+ *
+ * @param reader Image reader
+ * @param format Return location for the format
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_get_format(const camera2_image_reader_t *reader,
+                                int32_t *format);
+
+/**
+ * Get the most images the application can hold at once.
+ *
+ * @param reader Image reader
+ * @param max_images Return location for the count
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_get_max_images(const camera2_image_reader_t *reader,
+                                    int32_t *max_images);
+
+/**
+ * Take the oldest image from the queue.
+ *
+ * @param reader Image reader
+ * @param image Return location for the image, to free with
+ *        camera2_image_destroy()
+ * @return AMEDIA_OK, AMEDIA_IMGREADER_NO_BUFFER_AVAILABLE if the queue is
+ *         empty, or AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED
+ */
+media_status_t
+camera2_image_reader_acquire_next_image(camera2_image_reader_t *reader,
+                                        camera2_image_t **image);
+
+/**
+ * Take the newest image from the queue and drop the older ones.
+ *
+ * @param reader Image reader
+ * @param image Return location for the image, to free with
+ *        camera2_image_destroy()
+ * @return AMEDIA_OK, AMEDIA_IMGREADER_NO_BUFFER_AVAILABLE if the queue is
+ *         empty, or AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED
+ */
+media_status_t
+camera2_image_reader_acquire_latest_image(camera2_image_reader_t *reader,
+                                          camera2_image_t **image);
+
+/**
+ * Take the oldest image without waiting for the camera to finish writing it.
+ *
+ * @param reader Image reader
+ * @param image Return location for the image
+ * @param acquire_fence_fd Return location for a fence to wait on before
+ *        reading, or -1
+ * @return AMEDIA_OK on success or an AMEDIA_* error
+ */
+media_status_t
+camera2_image_reader_acquire_next_image_async(camera2_image_reader_t *reader,
+                                              camera2_image_t **image,
+                                              int *acquire_fence_fd);
+
+/**
+ * Take the newest image without waiting for the camera to finish writing it.
+ *
+ * @param reader Image reader
+ * @param image Return location for the image
+ * @param acquire_fence_fd Return location for a fence to wait on before
+ *        reading, or -1
+ * @return AMEDIA_OK on success or an AMEDIA_* error
+ */
+media_status_t
+camera2_image_reader_acquire_latest_image_async(camera2_image_reader_t *reader,
+                                                camera2_image_t **image,
+                                                int *acquire_fence_fd);
+
+/**
+ * Set the listener called when new images arrive.
+ *
+ * @param reader Image reader
+ * @param listener Listener, copied, or NULL to remove it
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_set_image_listener(camera2_image_reader_t *reader,
+                                        const camera2_image_listener_t *listener);
+
+/**
+ * Set the listener called when the reader drops a buffer.
+ *
+ * @param reader Image reader
+ * @param listener Listener, copied, or NULL to remove it
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_reader_set_buffer_removed_listener(camera2_image_reader_t *reader,
+                                                 const camera2_buffer_removed_listener_t *listener);
+
+/*********/
+/* Image */
+/*********/
+/**
+ * Give an image back to its reader. Can be called from any thread.
+ *
+ * @param image Image to free, may be NULL
+ */
+void
+camera2_image_destroy(camera2_image_t *image);
+
+/**
+ * Give an image back to its reader once a fence signals.
+ *
+ * @param image Image to free
+ * @param release_fence_fd Fence the reader waits on, or -1, ownership passes
+ *        to the reader
+ */
+void
+camera2_image_destroy_async(camera2_image_t *image,
+                            int release_fence_fd);
+
+/**
+ * Get the width of an image.
+ *
+ * @param image Image
+ * @param width Return location for the width
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_width(const camera2_image_t *image,
+                        int32_t *width);
+
+/**
+ * Get the height of an image.
+ *
+ * @param image Image
+ * @param height Return location for the height
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_height(const camera2_image_t *image,
+                         int32_t *height);
+
+/**
+ * Get the format of an image.
+ *
+ * @param image Image
+ * @param format Return location for the format
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_format(const camera2_image_t *image,
+                         int32_t *format);
+
+/**
+ * Get the part of an image that holds valid pixels.
+ *
+ * @param image Image
+ * @param rect Return location for the rectangle
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_crop_rect(const camera2_image_t *image,
+                            camera2_rect_t *rect);
+
+/**
+ * Get the time the image's exposure started.
+ *
+ * @param image Image
+ * @param timestamp_ns Return location for the time in nanoseconds, matches
+ *        ACAMERA_SENSOR_TIMESTAMP in the capture result
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_timestamp(const camera2_image_t *image,
+                            int64_t *timestamp_ns);
+
+/**
+ * Get the number of planes, for example 3 for YUV_420_888.
+ *
+ * @param image Image
+ * @param count Return location for the number of planes
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_number_of_planes(const camera2_image_t *image,
+                                   int32_t *count);
+
+/**
+ * Get the distance in bytes between two pixels of a row of a plane.
+ *
+ * @param image Image
+ * @param plane Plane index
+ * @param pixel_stride Return location for the stride
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_plane_pixel_stride(const camera2_image_t *image,
+                                     int plane,
+                                     int32_t *pixel_stride);
+
+/**
+ * Get the distance in bytes between the starts of two rows of a plane.
+ *
+ * @param image Image
+ * @param plane Plane index
+ * @param row_stride Return location for the stride
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_plane_row_stride(const camera2_image_t *image,
+                                   int plane,
+                                   int32_t *row_stride);
+
+/**
+ * Get the pixels of a plane.
+ *
+ * @param image Image
+ * @param plane Plane index
+ * @param data Return location for the pixels, valid until the image is destroyed
+ * @param length Return location for the length in bytes
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_plane_data(const camera2_image_t *image,
+                             int plane,
+                             uint8_t **data,
+                             int *length);
+
+/**
+ * Get the graphics buffer behind an image.
+ *
+ * @param image Image
+ * @param buffer Return location for the buffer, valid until the image is destroyed
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_hardware_buffer(const camera2_image_t *image,
+                                  camera2_hardware_buffer_t **buffer);
+
+/**
+ * Get the data space (colour space) of an image.
+ *
+ * @param image Image
+ * @param data_space Return location for an Android ADATASPACE_* value
+ * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ */
+media_status_t
+camera2_image_get_data_space(const camera2_image_t *image,
+                             int32_t *data_space);
 
 #endif /* CAMERA2_H */

@@ -96,6 +96,16 @@ struct camera2_request {
     ACaptureRequest *ndk;
 };
 
+struct camera2_image_reader {
+    AImageReader *ndk;
+    camera2_image_listener_t image_listener;
+    camera2_buffer_removed_listener_t buffer_removed_listener;
+};
+
+struct camera2_image {
+    AImage *ndk;
+};
+
 /**
  * Fill a camera2 entry from Android's. Its data still points into Android's
  * memory.
