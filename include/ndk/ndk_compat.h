@@ -1,4 +1,10 @@
 /*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Furi Labs
+ * Copyright (C) 2026 Joaquin Philco <joaquin@furilabs.com>
+ */
+
+/*
  * Lets the AOSP Camera2 NDK headers compile with a plain glibc toolchain.
  */
 #ifndef NDK_COMPAT_H

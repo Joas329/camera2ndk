@@ -1,6 +1,11 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (C) 2026 Furi Labs
+# Copyright (C) 2026 Joaquin Philco <joaquin@furilabs.com>
+
 project('camera2ndk', 'c',
   version: '0.0.0',
-  license: 'TBD',
+  license: 'LGPL-2.1-or-later',
+  license_files: 'LICENSE',
   default_options: ['c_std=gnu11', 'warning_level=2'],
 )
 

@@ -1,3 +1,9 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Furi Labs
+ * Copyright (C) 2026 Joaquin Philco <joaquin@furilabs.com>
+ */
+
 #include <camera2/camera2.h>
 
 #include <stdio.h>

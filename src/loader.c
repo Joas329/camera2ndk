@@ -1,4 +1,10 @@
 /*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (C) 2026 Furi Labs
+ * Copyright (C) 2026 Joaquin Philco <joaquin@furilabs.com>
+ */
+
+/*
  * Opens the device's libcamera2ndk.so and libmediandk.so through libhybris
  * and starts a binder thread pool, once the first time any forwarded
  * function is called. ndk_symbol() then looks functions up in them.
