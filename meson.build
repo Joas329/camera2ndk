@@ -16,25 +16,5 @@ threads = dependency('threads')
 ndk_inc = include_directories('include/ndk')
 api_inc = include_directories('include')
 
-libcamera2ndk = shared_library('camera2ndk',
-  'src/loader.c',
-  'src/ndk_forward.c',
-  'src/manager.c',
-  'src/device.c',
-  'src/request.c',
-  include_directories: [ndk_inc, api_inc],
-  dependencies: [hybris_common, threads],
-  gnu_symbol_visibility: 'hidden',
-  version: meson.project_version(),
-  soversion: '0',
-)
-
-executable('probe', 'tools/probe.c',
-  include_directories: [api_inc, ndk_inc],
-  link_with: libcamera2ndk,
-)
-
-executable('open', 'tools/open.c',
-  include_directories: [api_inc, ndk_inc],
-  link_with: libcamera2ndk,
-)
+subdir('src')
+subdir('tools')
