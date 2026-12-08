@@ -7,9 +7,7 @@
 #include "private.h"
 #include <stdlib.h>
 
-/******************/
 /* Output targets */
-/******************/
 
 EXPORT camera_status_t
 camera2_output_target_new(camera2_window_t *window,
@@ -62,9 +60,7 @@ camera2_request_remove_target(camera2_request_t *request,
     return ACaptureRequest_removeTarget(request->ndk, target->ndk);
 }
 
-/*******************/
 /* Session outputs */
-/*******************/
 
 /*
  * Wrap a new Android session output. On failure the Android output is
@@ -156,9 +152,7 @@ camera2_session_output_destroy(camera2_session_output_t *output)
     free(output);
 }
 
-/*********************/
 /* Output containers */
-/*********************/
 
 EXPORT camera_status_t
 camera2_session_output_container_new(camera2_session_output_container_t **container)

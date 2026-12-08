@@ -12,9 +12,7 @@ _Static_assert((int)CAMERA2_CAPTURE_FAILURE_REASON_FLUSHED == (int)CAPTURE_FAILU
 _Static_assert((int)CAMERA2_CAPTURE_FAILURE_REASON_ERROR == (int)CAPTURE_FAILURE_REASON_ERROR, "failure reason");
 _Static_assert(CAMERA2_CAPTURE_SEQUENCE_ID_NONE == CAPTURE_SEQUENCE_ID_NONE, "sequence id");
 
-/*******************/
 /* State callbacks */
-/*******************/
 
 /* Android calls these with the camera2_session_t as context. */
 static void
@@ -65,9 +63,7 @@ on_window_prepared(void *context,
         session->window_prepared(session, (camera2_window_t *)window, session->window_prepared_user_data);
 }
 
-/*********************/
 /* Capture callbacks */
-/*********************/
 
 /*
  * One submitted capture sequence: the context Android passes to its capture
@@ -393,9 +389,7 @@ submit(camera2_session_t *session,
     return ACAMERA_OK;
 }
 
-/************/
 /* Creation */
-/************/
 
 static camera_status_t
 create_session(camera2_device_t *device,
@@ -407,7 +401,6 @@ create_session(camera2_device_t *device,
     if (!device || !outputs || !session)
         return ACAMERA_ERROR_INVALID_PARAMETER;
 
-    /* Allocated first: Android needs its address as the callbacks' context. */
     camera2_session_t *s = calloc(1, sizeof(*s));
     if (!s)
         return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
@@ -470,9 +463,7 @@ camera2_device_is_session_configuration_supported(const camera2_device_t *device
     return ACameraDevice_isSessionConfigurationSupported(device->ndk, outputs->ndk);
 }
 
-/***********/
 /* Session */
-/***********/
 
 EXPORT void
 camera2_session_close(camera2_session_t *session)

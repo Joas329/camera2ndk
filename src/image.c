@@ -27,9 +27,7 @@ _Static_assert((int)CAMERA2_IMAGE_FORMAT_HEIC == (int)AIMAGE_FORMAT_HEIC, "image
 _Static_assert((int)CAMERA2_IMAGE_FORMAT_DEPTH_JPEG == (int)AIMAGE_FORMAT_DEPTH_JPEG, "image format");
 _Static_assert(sizeof(camera2_rect_t) == sizeof(AImageCropRect), "rect");
 
-/****************/
 /* Image reader */
-/****************/
 
 /*
  * Trampolines: Android calls these with the camera2_image_reader_t as
@@ -317,9 +315,7 @@ camera2_image_reader_set_buffer_removed_listener(camera2_image_reader_t *reader,
     return AImageReader_setBufferRemovedListener(reader->ndk, &ndk);
 }
 
-/*********/
 /* Image */
-/*********/
 
 EXPORT void
 camera2_image_destroy(camera2_image_t *image)

@@ -23,15 +23,20 @@
  * which are loaded through libhybris the first time any function is called.
  *
  * Status codes (camera_status_t, media_status_t) and metadata tags
- * (ACAMERA_*) are Android's. Handles are opaque, the types the application reads are the
- * library's own.
+ * (ACAMERA_*) are Android's. Handles are opaque, the types the application
+ * reads are the library's own.
  *
  * Callbacks run on binder threads, not on the thread that registered them.
  */
 
-/************/
-/* Metadata */
-/************/
+/**
+ * @defgroup metadata Metadata
+ *
+ * Camera metadata: the characteristics of a camera or the result of a
+ * capture, read entry by entry.
+ * @{
+ */
+
 typedef enum camera2_type {
     CAMERA2_TYPE_BYTE = 0,
     CAMERA2_TYPE_INT32 = 1,
@@ -121,9 +126,16 @@ camera2_metadata_is_logical_multi_camera(const camera2_metadata_t *characteristi
                                          size_t *count,
                                          const char *const **physical_ids);
 
-/***********/
-/* Manager */
-/***********/
+/** @} */
+
+/**
+ * @defgroup manager Manager
+ *
+ * Connection to the camera service: lists the cameras, reads their
+ * characteristics and reports when they come and go.
+ * @{
+ */
+
 struct camera2_manager;
 typedef struct camera2_manager camera2_manager_t;
 
@@ -246,9 +258,15 @@ camera_status_t
 camera2_manager_unregister_extended_availability_callback(camera2_manager_t *manager,
                                                           const camera2_extended_availability_listener_t *listener);
 
-/**********/
-/* Device */
-/**********/
+/** @} */
+
+/**
+ * @defgroup device Device
+ *
+ * An open camera.
+ * @{
+ */
+
 struct camera2_device;
 typedef struct camera2_device camera2_device_t;
 
@@ -301,9 +319,15 @@ camera2_device_close(camera2_device_t *device);
 const char *
 camera2_device_get_id(const camera2_device_t *device);
 
-/***********/
-/* Request */
-/***********/
+/** @} */
+
+/**
+ * @defgroup request Request
+ *
+ * Capture requests: the settings for one capture, created from a template.
+ * @{
+ */
+
 struct camera2_request;
 typedef struct camera2_request camera2_request_t;
 
@@ -535,9 +559,15 @@ camera2_request_set_entry_physical_camera_rational(camera2_request_t *request,
                                                    uint32_t count,
                                                    const camera2_rational_t *data);
 
-/****************/
-/* Image reader */
-/****************/
+/** @} */
+
+/**
+ * @defgroup image_reader Image reader
+ *
+ * Image readers: queues of buffers the camera writes frames into.
+ * @{
+ */
+
 struct camera2_image_reader;
 typedef struct camera2_image_reader camera2_image_reader_t;
 
@@ -787,9 +817,15 @@ media_status_t
 camera2_image_reader_set_buffer_removed_listener(camera2_image_reader_t *reader,
                                                  const camera2_buffer_removed_listener_t *listener);
 
-/*********/
-/* Image */
-/*********/
+/** @} */
+
+/**
+ * @defgroup image Image
+ *
+ * Images: frames taken from an image reader.
+ * @{
+ */
+
 /**
  * Give an image back to its reader. Can be called from any thread.
  *
@@ -939,9 +975,15 @@ media_status_t
 camera2_image_get_data_space(const camera2_image_t *image,
                              int32_t *data_space);
 
-/***********/
-/* Outputs */
-/***********/
+/** @} */
+
+/**
+ * @defgroup output Outputs
+ *
+ * Outputs: the windows a session draws into and a request sends its frames to.
+ * @{
+ */
+
 struct camera2_output_target;
 typedef struct camera2_output_target camera2_output_target_t;
 
@@ -1100,9 +1142,15 @@ camera_status_t
 camera2_session_output_container_remove(camera2_session_output_container_t *container,
                                         const camera2_session_output_t *output);
 
-/***********/
-/* Session */
-/***********/
+/** @} */
+
+/**
+ * @defgroup session Session
+ *
+ * Capture sessions: send capture requests to a set of outputs and report the results.
+ * @{
+ */
+
 struct camera2_session;
 typedef struct camera2_session camera2_session_t;
 
@@ -1126,7 +1174,7 @@ typedef struct camera2_capture_failure {
     camera2_capture_failure_reason_t reason;
     int sequence_id;
     bool was_image_captured;
-    const char *physical_camera_id;  /**< failing physical camera, or NULL */
+    const char *physical_camera_id; /* failing physical camera, or NULL */
 } camera2_capture_failure_t;
 
 typedef struct camera2_capture_listener {
@@ -1444,5 +1492,7 @@ camera2_session_set_window_prepared_callback(camera2_session_t *session,
 camera_status_t
 camera2_session_prepare_window(camera2_session_t *session,
                                camera2_window_t *window);
+
+/** @} */
 
 #endif /* CAMERA2_H */

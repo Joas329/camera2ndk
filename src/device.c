@@ -14,9 +14,8 @@ _Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_DISABLED == (int)ERROR_CAMERA_DI
 _Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_DEVICE == (int)ERROR_CAMERA_DEVICE, "device error");
 _Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_SERVICE == (int)ERROR_CAMERA_SERVICE, "device error");
 
-/*************/
 /* Callbacks */
-/*************/
+
 static void
 on_disconnected(void *context,
                 ACameraDevice *ndk)
@@ -40,9 +39,8 @@ on_error(void *context,
         device->listener.on_error(device, (camera2_device_error_t)error, device->listener.user_data);
 }
 
-/**********/
 /* Device */
-/**********/
+
 EXPORT camera_status_t
 camera2_manager_open_camera(camera2_manager_t *manager,
                             const char *camera_id,
@@ -52,7 +50,6 @@ camera2_manager_open_camera(camera2_manager_t *manager,
     if (!manager || !camera_id || !device)
         return ACAMERA_ERROR_INVALID_PARAMETER;
 
-    // Android needs its address as the callbacks' context.
     camera2_device_t *d = calloc(1, sizeof(*d));
 
     if (!d)
@@ -83,7 +80,7 @@ camera2_device_close(camera2_device_t *device)
     if (!device)
         return ACAMERA_ERROR_INVALID_PARAMETER;
 
-    // No callbacks arrive after this returns, so freeing is safe.
+    /* No callbacks arrive after this returns, so freeing is safe. */
     camera_status_t status = ACameraDevice_close(device->ndk);
     free(device);
     return status;

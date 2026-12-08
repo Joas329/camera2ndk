@@ -13,9 +13,8 @@
 _Static_assert((int)CAMERA2_TYPE_RATIONAL == (int)ACAMERA_TYPE_RATIONAL, "type");
 _Static_assert(sizeof(camera2_rational_t) == sizeof(ACameraMetadata_rational), "rational");
 
-/************/
 /* Metadata */
-/************/
+
 void
 entry_from_ndk(camera2_metadata_entry_t *entry,
                const ACameraMetadata_const_entry *e)
@@ -94,9 +93,8 @@ camera2_metadata_is_logical_multi_camera(const camera2_metadata_t *characteristi
     return ACameraMetadata_isLogicalMultiCamera(characteristics->ndk, count, physical_ids);
 }
 
-/***********/
 /* Manager */
-/***********/
+
 struct availability {
     struct availability *next;
     atomic_bool active;

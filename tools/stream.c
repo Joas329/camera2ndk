@@ -59,7 +59,7 @@ mean_luma(const camera2_image_t *image)
         camera2_image_get_plane_data(image, 0, &data, &length) != AMEDIA_OK)
         return -1;
 
-    // Plane 0 of YUV_420_888 is Y, one byte per pixel, rows are row_stride bytes apart, which can be more than width.
+    /* Plane 0 of YUV_420_888 is Y, one byte per pixel, rows are row_stride bytes apart, which can be more than width. */
     uint64_t sum = 0, count = 0;
     for (int32_t y = 0; y < height; y += 4) {
         const uint8_t *row = data + (size_t)y * row_stride;
@@ -77,7 +77,7 @@ on_image_available(camera2_image_reader_t *reader,
 {
     (void)user_data;
 
-    // Every acquired image has to be destroyed, or the reader runs out of buffers and the camera stops delivering frames.
+    /* Every acquired image has to be destroyed, or the reader runs out of buffers and the camera stops delivering frames. */
     camera2_image_t *image = NULL;
     if (camera2_image_reader_acquire_latest_image(reader, &image) != AMEDIA_OK)
         return;
@@ -92,7 +92,7 @@ on_image_available(camera2_image_reader_t *reader,
     pthread_mutex_unlock(&lock);
 }
 
-// The supported YUV output size closest in area to 640x480.
+/* The supported YUV output size closest in area to 640x480. */
 static void
 pick_size(const camera2_metadata_t *characteristics,
           int32_t *width,
@@ -100,7 +100,7 @@ pick_size(const camera2_metadata_t *characteristics,
 {
     camera2_metadata_entry_t e;
 
-    // Lets try to fetch a size that no camera supports, so that we can see if the code handles this gracefully.
+    /* Lets try to fetch a size that no camera supports, so that we can see if the code handles this gracefully. */
     *width = 1000;
     *height = 700;
 
@@ -108,7 +108,7 @@ pick_size(const camera2_metadata_t *characteristics,
         return;
 
     int32_t best = -1;
-    // Each configuration is 4 numbers: format, width, height, input/output.
+    /* Each configuration is 4 numbers: format, width, height, input/output. */
     for (uint32_t i = 0; i + 3 < e.count; i += 4) {
         const int32_t *c = &e.data.i32[i];
         if (c[0] != CAMERA2_IMAGE_FORMAT_YUV_420_888 || c[3] != ACAMERA_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT)
@@ -254,7 +254,7 @@ main(int argc,
         return 1;
     }
 
-    // 1) Pick a frame size the camera supports.
+    /* 1) Pick a frame size the camera supports. */
     int32_t width, height;
     camera2_metadata_t *characteristics = NULL;
     check(camera2_manager_get_characteristics(manager, camera_id, &characteristics), "get_characteristics");
@@ -263,7 +263,7 @@ main(int argc,
 
     printf("camera %s supports %dx%d\n", camera_id, width, height);
 
-    // 2) Image reader: the queue frames are written into.
+    /* 2) Image reader: the queue frames are written into. */
     camera2_image_reader_t *reader = NULL;
     check(camera2_image_reader_new(width, height, CAMERA2_IMAGE_FORMAT_YUV_420_888, 4, &reader), "image_reader_new");
     camera2_image_listener_t image_listener = { .on_image_available = on_image_available };
@@ -271,7 +271,7 @@ main(int argc,
     camera2_window_t *window = NULL;
     check(camera2_image_reader_get_window(reader, &window), "get_window");
 
-    // 3) Open the camera
+    /* 3) Open the camera */
     camera2_device_listener_t device_listener = {
         .on_disconnected = on_device_lost,
         .on_error = on_device_error,
@@ -279,7 +279,7 @@ main(int argc,
     camera2_device_t *device = NULL;
     check(camera2_manager_open_camera(manager, camera_id, &device_listener, &device), "open_camera");
 
-    // 4. Capture session with the reader's window as its only output.
+    /* 4. Capture session with the reader's window as its only output. */
     camera2_session_output_container_t *outputs = NULL;
     camera2_session_output_t *output = NULL;
     check(camera2_session_output_container_new(&outputs), "output_container_new");
@@ -290,7 +290,7 @@ main(int argc,
     camera2_session_t *session = NULL;
     check(camera2_device_create_capture_session(device, outputs, &session_listener, &session), "create_capture_session");
 
-    // 5. Preview request that sends frames to the reader.
+    /* 5. Preview request that sends frames to the reader. */
     camera2_request_t *request = NULL;
     camera2_output_target_t *target = NULL;
     check(camera2_device_create_capture_request(device, CAMERA2_TEMPLATE_PREVIEW, &request), "create_capture_request");
@@ -316,7 +316,7 @@ main(int argc,
         printf("camera %s, %dx%d, auto exposure\n\n", camera_id, width, height);
     }
 
-    // 6. Stream. Results and frames arrive on binder threads.
+    /* 6. Stream. Results and frames arrive on binder threads. */
     camera2_capture_listener_t capture_listener = {
         .on_completed = on_completed,
         .on_failed = on_failed,
@@ -327,13 +327,13 @@ main(int argc,
     check(camera2_session_set_repeating_request(session, &capture_listener, 1, &request, &sequence_id), "set_repeating_request");
     printf("sequence %d started\n", sequence_id);
 
-    // 7. Wait for WANTED_RESULTS results, at most 10 seconds.
+    /* 7. Wait for WANTED_RESULTS results, at most 10 seconds. */
     pthread_mutex_lock(&lock);
     wait_for(enough_results, 10);
     int got_results = results, got_frames = frames;
     pthread_mutex_unlock(&lock);
 
-    // 8. Tear down. The session is freed by the library after on_closed.
+    /* 8. Tear down. The session is freed by the library after on_closed. */
     camera2_session_stop_repeating(session);
     camera2_session_close(session);
     pthread_mutex_lock(&lock);
