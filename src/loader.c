@@ -14,13 +14,11 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <hybris/common/binding.h>
 
 static pthread_once_t load_once = PTHREAD_ONCE_INIT;
 
 static void *handles[2]; /* indexed by enum ndk_lib */
-static bool debug;
 
 static void start_binder_thread_pool(void)
 {
@@ -40,8 +38,6 @@ static void start_binder_thread_pool(void)
 
 static void load(void)
 {
-    debug = getenv("CAMERA2NDK_HYBRIS_DEBUG") != NULL;
-
     void *camera = android_dlopen("libcamera2ndk.so", RTLD_LAZY);
 
     if (!camera) {
@@ -65,8 +61,5 @@ void *ndk_symbol(enum ndk_lib lib, const char *symbol)
 {
     pthread_once(&load_once, load);
 
-    void *fn = handles[lib] ? android_dlsym(handles[lib], symbol) : NULL;
-    if (debug)
-        fprintf(stderr, "camera2ndk: %-45s %s\n", symbol, fn ? "ok" : "MISSING");
-    return fn;
+    return handles[lib] ? android_dlsym(handles[lib], symbol) : NULL;
 }

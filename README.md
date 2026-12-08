@@ -73,18 +73,3 @@ A good run ends with:
 ```
 30 results, 30 frames, session closed
 ```
-
-## Debugging
-
-Set `CAMERA2NDK_HYBRIS_DEBUG` to see every Android function the library
-looks up, and whether the phone provides it:
-
-```sh
-CAMERA2NDK_HYBRIS_DEBUG=1 ./build/tools/probe
-```
-
-```
-camera2ndk: ACameraManager_create                         ok
-camera2ndk: ACameraManager_getCameraIdList                ok
-...
-```

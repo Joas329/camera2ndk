@@ -33,7 +33,7 @@ int main(int argc, char **argv)
 
     if (!manager)
     {
-        fprintf(stderr, "camera2_manager_new failed (run with CAMERA2NDK_HYBRIS_DEBUG=1)\n");
+        fprintf(stderr, "camera2_manager_new failed\n");
         return 1;
     }
 
