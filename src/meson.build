@@ -23,5 +23,5 @@ libcamera2ndk = shared_library('camera2ndk',
 
 camera2ndk_dep = declare_dependency(
   link_with: libcamera2ndk,
-  include_directories: [api_inc, ndk_inc],
+  include_directories: api_inc,
 )
