@@ -11,7 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <camera/NdkCameraMetadataTags.h>
+#include <camera2/metadata_tags.h>
 
 /**
  * @file camera2.h
@@ -20,8 +20,9 @@
  * Android's camera NDK (libcamera2ndk.so) or media NDK (libmediandk.so),
  * which are loaded through libhybris the first time any function is called.
  *
- * Metadata tags (ACAMERA_*) are Android's. Handles are opaque, status codes
- * and the types the application reads are the library's own.
+ * Handles are opaque. Status codes, metadata tags and the other types the
+ * application uses are the library's own, so programs need no Android
+ * headers.
  *
  * Callbacks run on binder threads, not on the thread that registered them.
  */
@@ -111,7 +112,7 @@ typedef struct camera2_metadata camera2_metadata_t;
  * Read one entry of camera metadata.
  *
  * @param metadata Metadata to read
- * @param tag ACAMERA_* tag of the entry
+ * @param tag CAMERA2_* tag of the entry
  * @param entry Return location for the entry
  * @return CAMERA2_OK, or CAMERA2_ERROR_METADATA_NOT_FOUND if the tag is not set
  */
@@ -429,7 +430,7 @@ camera2_request_copy(const camera2_request_t *request);
  * Read one setting of a request.
  *
  * @param request Capture request
- * @param tag ACAMERA_* tag
+ * @param tag CAMERA2_* tag
  * @param entry Return location for the entry
  * @return CAMERA2_OK, or CAMERA2_ERROR_METADATA_NOT_FOUND if the tag is not set
  */
@@ -456,7 +457,7 @@ camera2_request_get_all_tags(const camera2_request_t *request,
  * data NULL removes the setting.
  *
  * @param request Capture request
- * @param tag ACAMERA_* tag
+ * @param tag CAMERA2_* tag
  * @param count Number of values
  * @param data Values, copied
  * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
@@ -530,7 +531,7 @@ camera2_request_get_user_context(const camera2_request_t *request,
  *
  * @param request Request from camera2_device_create_capture_request_with_physical_ids()
  * @param physical_id Physical camera id
- * @param tag ACAMERA_* tag
+ * @param tag CAMERA2_* tag
  * @param entry Return location for the entry
  * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
@@ -546,7 +547,7 @@ camera2_request_get_entry_physical_camera(const camera2_request_t *request,
  *
  * @param request Request from camera2_device_create_capture_request_with_physical_ids()
  * @param physical_id Physical camera id
- * @param tag ACAMERA_* tag
+ * @param tag CAMERA2_* tag
  * @param count Number of values
  * @param data Values, copied
  * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
@@ -1079,7 +1080,7 @@ camera2_image_get_crop_rect(const camera2_image_t *image,
  *
  * @param image Image
  * @param timestamp_ns Return location for the time in nanoseconds, matches
- *        ACAMERA_SENSOR_TIMESTAMP in the capture result
+ *        CAMERA2_SENSOR_TIMESTAMP in the capture result
  * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
 camera2_status_t
@@ -1426,7 +1427,7 @@ camera2_device_create_capture_session(camera2_device_t *device,
 
 /**
  * Create a capture session with settings that are expensive to change
- * later, from the camera's ACAMERA_REQUEST_AVAILABLE_SESSION_KEYS.
+ * later, from the camera's CAMERA2_REQUEST_AVAILABLE_SESSION_KEYS.
  *
  * @param device Camera device
  * @param outputs Outputs of the session

@@ -30,8 +30,8 @@ int main(void)
             continue;
 
         camera2_metadata_entry_t facing = { 0 }, level = { 0 };
-        camera2_metadata_get_entry(characteristics, ACAMERA_LENS_FACING, &facing);
-        camera2_metadata_get_entry(characteristics, ACAMERA_INFO_SUPPORTED_HARDWARE_LEVEL, &level);
+        camera2_metadata_get_entry(characteristics, CAMERA2_LENS_FACING, &facing);
+        camera2_metadata_get_entry(characteristics, CAMERA2_INFO_SUPPORTED_HARDWARE_LEVEL, &level);
 
         /* raw values: facing 0=front 1=back 2=external
          * level  0=LIMITED 1=FULL 2=LEGACY 3=LEVEL_3 4=EXTERNAL */

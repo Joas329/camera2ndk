@@ -104,14 +104,14 @@ pick_size(const camera2_metadata_t *characteristics,
     *width = 640;
     *height = 480;
 
-    if (camera2_metadata_get_entry(characteristics, ACAMERA_SCALER_AVAILABLE_STREAM_CONFIGURATIONS, &e) != CAMERA2_OK)
+    if (camera2_metadata_get_entry(characteristics, CAMERA2_SCALER_AVAILABLE_STREAM_CONFIGURATIONS, &e) != CAMERA2_OK)
         return;
 
     int32_t best = -1;
     /* Each configuration is 4 numbers: format, width, height, input/output. */
     for (uint32_t i = 0; i + 3 < e.count; i += 4) {
         const int32_t *c = &e.data.i32[i];
-        if (c[0] != CAMERA2_IMAGE_FORMAT_YUV_420_888 || c[3] != ACAMERA_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT)
+        if (c[0] != CAMERA2_IMAGE_FORMAT_YUV_420_888 || c[3] != CAMERA2_SCALER_AVAILABLE_STREAM_CONFIGURATIONS_OUTPUT)
             continue;
         int32_t diff = abs(c[1] * c[2] - 640 * 480);
         if (best < 0 || diff < best) {
@@ -134,13 +134,13 @@ on_completed(camera2_session_t *session,
     int64_t frame = -1, exposure = -1, duration = -1;
     int32_t iso = -1;
 
-    if (camera2_metadata_get_entry(result, ACAMERA_SYNC_FRAME_NUMBER, &e) == CAMERA2_OK)
+    if (camera2_metadata_get_entry(result, CAMERA2_SYNC_FRAME_NUMBER, &e) == CAMERA2_OK)
         frame = e.data.i64[0];
-    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_SENSITIVITY, &e) == CAMERA2_OK)
+    if (camera2_metadata_get_entry(result, CAMERA2_SENSOR_SENSITIVITY, &e) == CAMERA2_OK)
         iso = e.data.i32[0];
-    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_EXPOSURE_TIME, &e) == CAMERA2_OK)
+    if (camera2_metadata_get_entry(result, CAMERA2_SENSOR_EXPOSURE_TIME, &e) == CAMERA2_OK)
         exposure = e.data.i64[0];
-    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_FRAME_DURATION, &e) == CAMERA2_OK)
+    if (camera2_metadata_get_entry(result, CAMERA2_SENSOR_FRAME_DURATION, &e) == CAMERA2_OK)
         duration = e.data.i64[0];
 
     pthread_mutex_lock(&lock);
@@ -300,14 +300,14 @@ main(int argc,
     check(camera2_request_add_target(request, target), "add_target");
 
     if (manual) {
-        uint8_t ae_mode = ACAMERA_CONTROL_AE_MODE_OFF;
+        uint8_t ae_mode = CAMERA2_CONTROL_AE_MODE_OFF;
         int32_t iso = atoi(argv[2]);
         int64_t exposure = (int64_t)(atof(argv[3]) * 1e6); /* ms -> ns */
         int64_t duration = exposure > 33333333 ? exposure : 33333333;
-        check(camera2_request_set_entry_u8(request, ACAMERA_CONTROL_AE_MODE, 1, &ae_mode), "set AE mode");
-        check(camera2_request_set_entry_i32(request, ACAMERA_SENSOR_SENSITIVITY, 1, &iso), "set ISO");
-        check(camera2_request_set_entry_i64(request, ACAMERA_SENSOR_EXPOSURE_TIME, 1, &exposure), "set exposure");
-        check(camera2_request_set_entry_i64(request, ACAMERA_SENSOR_FRAME_DURATION, 1, &duration), "set frame duration");
+        check(camera2_request_set_entry_u8(request, CAMERA2_CONTROL_AE_MODE, 1, &ae_mode), "set AE mode");
+        check(camera2_request_set_entry_i32(request, CAMERA2_SENSOR_SENSITIVITY, 1, &iso), "set ISO");
+        check(camera2_request_set_entry_i64(request, CAMERA2_SENSOR_EXPOSURE_TIME, 1, &exposure), "set exposure");
+        check(camera2_request_set_entry_i64(request, CAMERA2_SENSOR_FRAME_DURATION, 1, &duration), "set frame duration");
         g_message("camera %s, %dx%d, manual: iso %d, exposure %s ms", camera_id, width, height, iso, argv[3]);
     } else {
         g_message("camera %s, %dx%d, auto exposure", camera_id, width, height);
