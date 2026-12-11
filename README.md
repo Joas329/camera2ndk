@@ -4,72 +4,47 @@ A C library that gives Linux programs on Halium phones access to Android's Camer
 
 camera2ndk loads the phone's own `libcamera2ndk.so` and `libmediandk.so`
 through libhybris and wraps them in a plain C API with `camera2_*`
-functions.
+functions. Programs only include `<camera2/camera2.h>`, no Android headers.
 
 ## Building
 
 ```sh
-meson setup build
+meson setup build --prefix=/usr
 ninja -C build
+sudo ninja -C build install
 ```
 
-To check the build, list the exported functions:
-
-```sh
-nm -D --defined-only build/src/libcamera2ndk.so | grep camera2_
-```
+Programs then build against it with `dependency('camera2ndk')` in meson,
+or `pkg-config --cflags --libs camera2ndk`.
 
 ## Tools
 
 Small programs that use the library, and double as tests on the real phone.
 
-### probe
+| Tool | Does |
+|---|---|
+| `probe` | Lists the cameras, which way each one faces and its hardware level |
+| `open <id> [seconds]` | Opens a camera and prints the device callbacks, 3 s by default |
+| `stream <id> [<iso> <exposure ms>]` | Streams 30 YUV frames, printing each result and its mean brightness |
+| `still <id> <file.jpg> [<iso> <exposure ms>]` | Takes one photo and saves it as a JPEG |
 
-Lists the cameras, which way each one faces and its hardware level.
+Without ISO and exposure, `stream` and `still` use auto exposure. A good
+`stream` run ends with `30 results, 30 frames, session closed`.
 
-```sh
-./build/tools/probe
-```
+## Debugging
 
-```
-3 camera(s)
-camera 0: facing=1 hardware_level=1
-camera 1: facing=0 hardware_level=0
-camera 2: facing=1 hardware_level=1
-```
-
-`hardware_level` is 0 LIMITED, 1 FULL, 2 LEGACY, 3 LEVEL_3. FULL cameras support manual exposure.
-
-### open
-
-Opens a camera, keeps it open and prints the device callbacks, then
-closes it.
+The library logs through GLib. To see its debug messages, such as NDK
+functions the phone does not provide:
 
 ```sh
-./build/tools/open <camera id> [seconds]
+G_MESSAGES_DEBUG=camera2ndk ./build/tools/probe
 ```
 
-The default is 3 seconds. Opening the same camera from another app while
-`open` runs makes the camera service take it away, and `open` prints
-`disconnected`.
+## Metadata tags
 
-### stream
-
-Streams 30 YUV frames from a camera, printing the settings the camera
-reports for each frame and the average brightness of each image.
+`include/camera2/metadata_tags.h` is generated from Android's header. After
+updating `include/ndk/`, regenerate it:
 
 ```sh
-./build/tools/stream <camera id>                       # auto exposure
-./build/tools/stream <camera id> <iso> <exposure ms>   # manual exposure
-```
-
-For example, `./build/tools/stream 0 400 100` streams camera 0 at ISO 400
-and 100 ms. Each result line shows the ISO, exposure and frame duration the
-camera actually used, and each image line the mean brightness (0 to 255) of
-that frame. 
-
-A good run ends with:
-
-```
-30 results, 30 frames, session closed
+python3 scripts/generate-metadata-tags.py include/ndk/camera/NdkCameraMetadataTags.h > include/camera2/metadata_tags.h
 ```
