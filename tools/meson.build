@@ -16,3 +16,8 @@ executable('stream', 'stream.c',
   dependencies: [camera2ndk_dep, glib],
   c_args: '-DG_LOG_DOMAIN="stream"',
 )
+
+executable('still', 'still.c',
+  dependencies: [camera2ndk_dep, glib],
+  c_args: '-DG_LOG_DOMAIN="still"',
+)
