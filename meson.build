@@ -17,5 +17,8 @@ glib = dependency('glib-2.0')
 ndk_inc = include_directories('include/ndk')
 api_inc = include_directories('include')
 
+install_headers('include/camera2/camera2.h', 'include/camera2/metadata_tags.h',
+  subdir: 'camera2')
+
 subdir('src')
 subdir('tools')

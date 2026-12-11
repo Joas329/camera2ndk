@@ -19,6 +19,13 @@ libcamera2ndk = shared_library('camera2ndk',
   gnu_symbol_visibility: 'hidden',
   version: meson.project_version(),
   soversion: '0',
+  install: true,
+)
+
+pkgconfig = import('pkgconfig')
+pkgconfig.generate(libcamera2ndk,
+  name: 'camera2ndk',
+  description: 'Camera2 NDK for glibc programs through libhybris',
 )
 
 camera2ndk_dep = declare_dependency(
