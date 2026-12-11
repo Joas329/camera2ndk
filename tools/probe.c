@@ -6,24 +6,24 @@
 
 #include <camera2/camera2.h>
 
-#include <stdio.h>
+#include <glib.h>
 
 int main(void)
 {
     camera2_manager_t *manager = camera2_manager_new();
     if (!manager) {
-        fprintf(stderr, "camera2_manager_new failed\n");
+        g_warning("camera2_manager_new failed");
         return 1;
     }
 
     camera2_id_list_t *ids = NULL;
     camera_status_t status = camera2_manager_get_camera_ids(manager, &ids);
     if (status != ACAMERA_OK) {
-        fprintf(stderr, "camera2_manager_get_camera_ids failed: %d\n", status);
+        g_warning("camera2_manager_get_camera_ids failed: %d", status);
         return 1;
     }
 
-    printf("%d camera(s)\n", ids->count);
+    g_message("%d camera(s)", ids->count);
     for (int i = 0; i < ids->count; i++) {
         camera2_metadata_t *characteristics = NULL;
         if (camera2_manager_get_characteristics(manager, ids->ids[i], &characteristics) != ACAMERA_OK)
@@ -35,9 +35,9 @@ int main(void)
 
         /* raw values: facing 0=front 1=back 2=external
          * level  0=LIMITED 1=FULL 2=LEGACY 3=LEVEL_3 4=EXTERNAL */
-        printf("camera %s: facing=%d hardware_level=%d\n", ids->ids[i],
-               facing.count ? facing.data.u8[0] : -1,
-               level.count ? level.data.u8[0] : -1);
+        g_message("camera %s: facing=%d hardware_level=%d", ids->ids[i],
+                  facing.count ? facing.data.u8[0] : -1,
+                  level.count ? level.data.u8[0] : -1);
         camera2_metadata_destroy(characteristics);
     }
 

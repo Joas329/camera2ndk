@@ -14,8 +14,8 @@
 
 #include <camera2/camera2.h>
 
+#include <glib.h>
 #include <time.h>
-#include <stdio.h>
 #include <pthread.h>
 #include <stdlib.h>
 
@@ -41,7 +41,7 @@ check(int status,
       const char *what)
 {
     if (status != 0) {
-        fprintf(stderr, "stream: %s failed: %d\n", what, status);
+        g_warning("%s failed: %d", what, status);
         exit(1);
     }
 }
@@ -87,7 +87,7 @@ on_image_available(camera2_image_reader_t *reader,
 
     pthread_mutex_lock(&lock);
     if (frames < WANTED_RESULTS)
-        printf("image %-4d  mean Y %6.1f\n", frames, luma);
+        g_message("image %-4d  mean Y %6.1f", frames, luma);
     frames++;
     pthread_mutex_unlock(&lock);
 }
@@ -145,8 +145,8 @@ on_completed(camera2_session_t *session,
 
     pthread_mutex_lock(&lock);
     if (results < WANTED_RESULTS)
-        printf("frame %-4lld  iso %-5d  exposure %8.3f ms  frame duration %8.3f ms\n",
-               (long long)frame, iso, exposure / 1e6, duration / 1e6);
+        g_message("frame %-4lld  iso %-5d  exposure %8.3f ms  frame duration %8.3f ms",
+                  (long long)frame, iso, exposure / 1e6, duration / 1e6);
     results++;
     signal_locked();
 }
@@ -158,7 +158,7 @@ on_failed(camera2_session_t *session,
           void *user_data)
 {
     (void)session, (void)request, (void)user_data;
-    printf("frame %-4lld  capture failed (reason %d)\n", (long long)failure->frame_number, failure->reason);
+    g_warning("frame %-4lld  capture failed (reason %d)", (long long)failure->frame_number, failure->reason);
 }
 
 static void
@@ -167,7 +167,7 @@ on_sequence_ended(camera2_session_t *session,
                   void *user_data)
 {
     (void)session, (void)user_data;
-    printf("sequence %d ended\n", sequence_id);
+    g_message("sequence %d ended", sequence_id);
 }
 
 static void
@@ -185,7 +185,7 @@ on_device_lost(camera2_device_t *device,
                void *user_data)
 {
     (void)device, (void)user_data;
-    fprintf(stderr, "stream: camera disconnected\n");
+    g_warning("camera disconnected");
     pthread_mutex_lock(&lock);
     failed = true;
     signal_locked();
@@ -197,7 +197,7 @@ on_device_error(camera2_device_t *device,
                 void *user_data)
 {
     (void)device, (void)user_data;
-    fprintf(stderr, "stream: camera error %d\n", error);
+    g_warning("camera error %d", error);
     pthread_mutex_lock(&lock);
     failed = true;
     signal_locked();
@@ -239,11 +239,11 @@ session_closed(void)
 }
 
 int
-main(int argc, 
+main(int argc,
     char **argv)
 {
     if (argc != 2 && argc != 4) {
-        fprintf(stderr, "usage: stream <camera id> [<iso> <exposure ms>]\n");
+        g_printerr("usage: stream <camera id> [<iso> <exposure ms>]\n");
         return 2;
     }
 
@@ -252,7 +252,7 @@ main(int argc,
 
     camera2_manager_t *manager = camera2_manager_new();
     if (!manager) {
-        fprintf(stderr, "stream: camera2_manager_new failed\n");
+        g_warning("camera2_manager_new failed");
         return 1;
     }
 
@@ -263,7 +263,7 @@ main(int argc,
     pick_size(characteristics, &width, &height);
     camera2_metadata_destroy(characteristics);
 
-    printf("camera %s supports %dx%d\n", camera_id, width, height);
+    g_message("camera %s supports %dx%d", camera_id, width, height);
 
     /* 2) Image reader: the queue frames are written into. */
     camera2_image_reader_t *reader = NULL;
@@ -308,9 +308,9 @@ main(int argc,
         check(camera2_request_set_entry_i32(request, ACAMERA_SENSOR_SENSITIVITY, 1, &iso), "set ISO");
         check(camera2_request_set_entry_i64(request, ACAMERA_SENSOR_EXPOSURE_TIME, 1, &exposure), "set exposure");
         check(camera2_request_set_entry_i64(request, ACAMERA_SENSOR_FRAME_DURATION, 1, &duration), "set frame duration");
-        printf("camera %s, %dx%d, manual: iso %d, exposure %s ms\n\n", camera_id, width, height, iso, argv[3]);
+        g_message("camera %s, %dx%d, manual: iso %d, exposure %s ms", camera_id, width, height, iso, argv[3]);
     } else {
-        printf("camera %s, %dx%d, auto exposure\n\n", camera_id, width, height);
+        g_message("camera %s, %dx%d, auto exposure", camera_id, width, height);
     }
 
     /* 6. Stream. Results and frames arrive on binder threads. */
@@ -322,7 +322,7 @@ main(int argc,
     };
     int sequence_id;
     check(camera2_session_set_repeating_request(session, &capture_listener, 1, &request, &sequence_id), "set_repeating_request");
-    printf("sequence %d started\n", sequence_id);
+    g_message("sequence %d started", sequence_id);
 
     /* 7. Wait for WANTED_RESULTS results, at most 10 seconds. */
     pthread_mutex_lock(&lock);
@@ -346,6 +346,6 @@ main(int argc,
     camera2_image_reader_destroy(reader);
     camera2_manager_destroy(manager);
 
-    printf("\n%d results, %d frames, session %s\n", got_results, got_frames, got_closed ? "closed" : "NOT closed");
+    g_message("%d results, %d frames, session %s", got_results, got_frames, got_closed ? "closed" : "NOT closed");
     return got_results >= WANTED_RESULTS ? 0 : 1;
 }

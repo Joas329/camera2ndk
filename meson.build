@@ -12,6 +12,7 @@ project('camera2ndk', 'c',
 cc = meson.get_compiler('c')
 hybris_common = cc.find_library('hybris-common')
 threads = dependency('threads')
+glib = dependency('glib-2.0')
 
 ndk_inc = include_directories('include/ndk')
 api_inc = include_directories('include')
