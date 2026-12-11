@@ -272,7 +272,7 @@ enum flavour {
  * repeating. Each flavour has its own callbacks struct, all of them get
  * the same trampolines.
  */
-static camera_status_t
+static camera2_status_t
 submit(camera2_session_t *session,
        const camera2_capture_listener_t *listener,
        int count,
@@ -282,16 +282,16 @@ submit(camera2_session_t *session,
        bool repeating)
 {
     if (!session || count < 1 || !requests)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     ACaptureRequest **ndk = calloc(count, sizeof(*ndk));
     if (!ndk)
-        return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
+        return CAMERA2_ERROR_NOT_ENOUGH_MEMORY;
 
     for (int i = 0; i < count; i++) {
         if (!requests[i]) {
             free(ndk);
-            return ACAMERA_ERROR_INVALID_PARAMETER;
+            return CAMERA2_ERROR_INVALID_PARAMETER;
         }
         ndk[i] = requests[i]->ndk;
     }
@@ -299,7 +299,7 @@ submit(camera2_session_t *session,
     struct capture *c = calloc(1, sizeof(*c));
     if (!c) {
         free(ndk);
-        return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
+        return CAMERA2_ERROR_NOT_ENOUGH_MEMORY;
     }
     c->session = session;
     if (listener)
@@ -381,17 +381,17 @@ submit(camera2_session_t *session,
     /* Nothing was submitted, so no callback will free it. */
     if (status != ACAMERA_OK) {
         free(c);
-        return status;
+        return status_from_camera(status);
     }
 
     if (sequence_id)
         *sequence_id = id;
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
 /* Creation */
 
-static camera_status_t
+static camera2_status_t
 create_session(camera2_device_t *device,
                const camera2_session_output_container_t *outputs,
                const camera2_request_t *parameters,
@@ -399,11 +399,11 @@ create_session(camera2_device_t *device,
                camera2_session_t **session)
 {
     if (!device || !outputs || !session)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     camera2_session_t *s = calloc(1, sizeof(*s));
     if (!s)
-        return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
+        return CAMERA2_ERROR_NOT_ENOUGH_MEMORY;
 
     s->device = device;
     if (listener)
@@ -424,14 +424,14 @@ create_session(camera2_device_t *device,
 
     if (status != ACAMERA_OK) {
         free(s);
-        return status;
+        return status_from_camera(status);
     }
 
     *session = s;
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_device_create_capture_session(camera2_device_t *device,
                                       const camera2_session_output_container_t *outputs,
                                       const camera2_session_listener_t *listener,
@@ -440,7 +440,7 @@ camera2_device_create_capture_session(camera2_device_t *device,
     return create_session(device, outputs, NULL, listener, session);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_device_create_capture_session_with_session_parameters(camera2_device_t *device,
                                                               const camera2_session_output_container_t *outputs,
                                                               const camera2_request_t *parameters,
@@ -448,19 +448,19 @@ camera2_device_create_capture_session_with_session_parameters(camera2_device_t *
                                                               camera2_session_t **session)
 {
     if (!parameters)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     return create_session(device, outputs, parameters, listener, session);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_device_is_session_configuration_supported(const camera2_device_t *device,
                                                   const camera2_session_output_container_t *outputs)
 {
     if (!device || !outputs)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
-    return ACameraDevice_isSessionConfigurationSupported(device->ndk, outputs->ndk);
+    return status_from_camera(ACameraDevice_isSessionConfigurationSupported(device->ndk, outputs->ndk));
 }
 
 /* Session */
@@ -475,23 +475,23 @@ camera2_session_close(camera2_session_t *session)
     ACameraCaptureSession_close(session->ndk);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_get_device(camera2_session_t *session,
                            camera2_device_t **device)
 {
     if (!session || !device)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     ACameraDevice *ndk = NULL;
     camera_status_t status = ACameraCaptureSession_getDevice(session->ndk, &ndk);
     if (status != ACAMERA_OK)
-        return status;
+        return status_from_camera(status);
 
     *device = session->device;
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_capture(camera2_session_t *session,
                         const camera2_capture_listener_t *listener,
                         int count,
@@ -501,7 +501,7 @@ camera2_session_capture(camera2_session_t *session,
     return submit(session, listener, count, requests, sequence_id, PLAIN, false);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_set_repeating_request(camera2_session_t *session,
                                       const camera2_capture_listener_t *listener,
                                       int count,
@@ -511,35 +511,35 @@ camera2_session_set_repeating_request(camera2_session_t *session,
     return submit(session, listener, count, requests, sequence_id, PLAIN, true);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_stop_repeating(camera2_session_t *session)
 {
     if (!session)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
-    return ACameraCaptureSession_stopRepeating(session->ndk);
+    return status_from_camera(ACameraCaptureSession_stopRepeating(session->ndk));
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_abort_captures(camera2_session_t *session)
 {
     if (!session)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
-    return ACameraCaptureSession_abortCaptures(session->ndk);
+    return status_from_camera(ACameraCaptureSession_abortCaptures(session->ndk));
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_update_shared_output(camera2_session_t *session,
                                      camera2_session_output_t *output)
 {
     if (!session || !output)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
-    return ACameraCaptureSession_updateSharedOutput(session->ndk, output->ndk);
+    return status_from_camera(ACameraCaptureSession_updateSharedOutput(session->ndk, output->ndk));
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_logical_camera_capture(camera2_session_t *session,
                                        const camera2_capture_listener_t *listener,
                                        int count,
@@ -549,7 +549,7 @@ camera2_session_logical_camera_capture(camera2_session_t *session,
     return submit(session, listener, count, requests, sequence_id, LOGICAL, false);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_logical_camera_set_repeating_request(camera2_session_t *session,
                                                      const camera2_capture_listener_t *listener,
                                                      int count,
@@ -559,7 +559,7 @@ camera2_session_logical_camera_set_repeating_request(camera2_session_t *session,
     return submit(session, listener, count, requests, sequence_id, LOGICAL, true);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_capture_v2(camera2_session_t *session,
                            const camera2_capture_listener_t *listener,
                            int count,
@@ -569,7 +569,7 @@ camera2_session_capture_v2(camera2_session_t *session,
     return submit(session, listener, count, requests, sequence_id, PLAIN_V2, false);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_set_repeating_request_v2(camera2_session_t *session,
                                          const camera2_capture_listener_t *listener,
                                          int count,
@@ -579,7 +579,7 @@ camera2_session_set_repeating_request_v2(camera2_session_t *session,
     return submit(session, listener, count, requests, sequence_id, PLAIN_V2, true);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_logical_camera_capture_v2(camera2_session_t *session,
                                           const camera2_capture_listener_t *listener,
                                           int count,
@@ -589,7 +589,7 @@ camera2_session_logical_camera_capture_v2(camera2_session_t *session,
     return submit(session, listener, count, requests, sequence_id, LOGICAL_V2, false);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_logical_camera_set_repeating_request_v2(camera2_session_t *session,
                                                         const camera2_capture_listener_t *listener,
                                                         int count,
@@ -599,26 +599,27 @@ camera2_session_logical_camera_set_repeating_request_v2(camera2_session_t *sessi
     return submit(session, listener, count, requests, sequence_id, LOGICAL_V2, true);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_set_window_prepared_callback(camera2_session_t *session,
                                              void *user_data,
                                              camera2_window_prepared_callback_t callback)
 {
     if (!session)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     session->window_prepared = callback;
     session->window_prepared_user_data = user_data;
-    return ACameraCaptureSession_setWindowPreparedCallback(session->ndk, session,
-                                                           callback ? on_window_prepared : NULL);
+    camera_status_t status = ACameraCaptureSession_setWindowPreparedCallback(session->ndk, session,
+                                                                             callback ? on_window_prepared : NULL);
+    return status_from_camera(status);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_session_prepare_window(camera2_session_t *session,
                                camera2_window_t *window)
 {
     if (!session || !window)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
-    return ACameraCaptureSession_prepareWindow(session->ndk, (ANativeWindow *)window);
+    return status_from_camera(ACameraCaptureSession_prepareWindow(session->ndk, (ANativeWindow *)window));
 }

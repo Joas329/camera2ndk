@@ -11,9 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <camera/NdkCameraError.h>
 #include <camera/NdkCameraMetadataTags.h>
-#include <media/NdkMediaError.h>
 
 /**
  * @file camera2.h
@@ -22,12 +20,53 @@
  * Android's camera NDK (libcamera2ndk.so) or media NDK (libmediandk.so),
  * which are loaded through libhybris the first time any function is called.
  *
- * Status codes (camera_status_t, media_status_t) and metadata tags
- * (ACAMERA_*) are Android's. Handles are opaque, the types the application
- * reads are the library's own.
+ * Metadata tags (ACAMERA_*) are Android's. Handles are opaque, status codes
+ * and the types the application reads are the library's own.
  *
  * Callbacks run on binder threads, not on the thread that registered them.
  */
+
+/**
+ * @defgroup status Status
+ *
+ * Status codes returned by the library's functions.
+ * @{
+ */
+
+typedef enum camera2_status {
+    CAMERA2_OK = 0,
+    CAMERA2_ERROR_UNKNOWN = -1,
+    CAMERA2_ERROR_INVALID_PARAMETER = -2,
+    CAMERA2_ERROR_NOT_ENOUGH_MEMORY = -3,
+    CAMERA2_ERROR_UNSUPPORTED = -4,
+    CAMERA2_ERROR_INVALID_OPERATION = -5,
+    CAMERA2_ERROR_PERMISSION_DENIED = -6,
+    CAMERA2_ERROR_METADATA_NOT_FOUND = -7,
+    CAMERA2_ERROR_CAMERA_DISCONNECTED = -8,
+    CAMERA2_ERROR_CAMERA_DEVICE = -9,
+    CAMERA2_ERROR_CAMERA_SERVICE = -10,
+    CAMERA2_ERROR_SESSION_CLOSED = -11,
+    CAMERA2_ERROR_STREAM_CONFIGURE_FAIL = -12,
+    CAMERA2_ERROR_CAMERA_IN_USE = -13,
+    CAMERA2_ERROR_MAX_CAMERAS_IN_USE = -14,
+    CAMERA2_ERROR_CAMERA_DISABLED = -15,
+    CAMERA2_ERROR_NO_BUFFER_AVAILABLE = -16,
+    CAMERA2_ERROR_MAX_IMAGES_ACQUIRED = -17,
+    CAMERA2_ERROR_CANNOT_LOCK_IMAGE = -18,
+    CAMERA2_ERROR_CANNOT_UNLOCK_IMAGE = -19,
+    CAMERA2_ERROR_IMAGE_NOT_LOCKED = -20,
+} camera2_status_t;
+
+/**
+ * Get the name of a status code, for messages.
+ *
+ * @param status Status code
+ * @return Name of the status, for example "CAMERA2_ERROR_CAMERA_IN_USE"
+ */
+const char *
+camera2_status_to_string(camera2_status_t status);
+
+/** @} */
 
 /**
  * @defgroup metadata Metadata
@@ -74,9 +113,9 @@ typedef struct camera2_metadata camera2_metadata_t;
  * @param metadata Metadata to read
  * @param tag ACAMERA_* tag of the entry
  * @param entry Return location for the entry
- * @return ACAMERA_OK, or ACAMERA_ERROR_METADATA_NOT_FOUND if the tag is not set
+ * @return CAMERA2_OK, or CAMERA2_ERROR_METADATA_NOT_FOUND if the tag is not set
  */
-camera_status_t
+camera2_status_t
 camera2_metadata_get_entry(const camera2_metadata_t *metadata,
                            uint32_t tag,
                            camera2_metadata_entry_t *entry);
@@ -95,9 +134,9 @@ camera2_metadata_destroy(camera2_metadata_t *metadata);
  * @param metadata Metadata to read
  * @param count Return location for the number of tags
  * @param tags Return location for the tags, valid as long as the metadata
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_metadata_get_all_tags(const camera2_metadata_t *metadata,
                               int32_t *count,
                               const uint32_t **tags);
@@ -165,9 +204,9 @@ camera2_manager_destroy(camera2_manager_t *manager);
  *
  * @param manager Camera manager
  * @param ids Return location for the list
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_manager_get_camera_ids(camera2_manager_t *manager,
                                camera2_id_list_t **ids);
 
@@ -185,9 +224,9 @@ camera2_id_list_destroy(camera2_id_list_t *ids);
  * @param manager Camera manager
  * @param camera_id Camera id
  * @param characteristics Return location for the characteristics, to free with camera2_metadata_destroy()
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_manager_get_characteristics(camera2_manager_t *manager,
                                     const char *camera_id,
                                     camera2_metadata_t **characteristics);
@@ -217,9 +256,9 @@ typedef struct camera2_extended_availability_listener {
  *
  * @param manager Camera manager
  * @param listener Listener, copied
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_manager_register_availability_callback(camera2_manager_t *manager,
                                                const camera2_availability_listener_t *listener);
 
@@ -229,9 +268,9 @@ camera2_manager_register_availability_callback(camera2_manager_t *manager,
  *
  * @param manager Camera manager
  * @param listener Listener with the same contents as when registered
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_manager_unregister_availability_callback(camera2_manager_t *manager,
                                                  const camera2_availability_listener_t *listener);
 
@@ -240,9 +279,9 @@ camera2_manager_unregister_availability_callback(camera2_manager_t *manager,
  *
  * @param manager Camera manager
  * @param listener Listener, copied
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_manager_register_extended_availability_callback(camera2_manager_t *manager,
                                                         const camera2_extended_availability_listener_t *listener);
 
@@ -252,9 +291,9 @@ camera2_manager_register_extended_availability_callback(camera2_manager_t *manag
  *
  * @param manager Camera manager
  * @param listener Listener with the same contents as when registered
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_manager_unregister_extended_availability_callback(camera2_manager_t *manager,
                                                           const camera2_extended_availability_listener_t *listener);
 
@@ -293,9 +332,9 @@ typedef struct camera2_device_listener {
  * @param camera_id Camera id
  * @param listener Listener, copied, or NULL
  * @param device Return location for the device, to close with camera2_device_close()
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_manager_open_camera(camera2_manager_t *manager,
                             const char *camera_id,
                             const camera2_device_listener_t *listener,
@@ -305,9 +344,9 @@ camera2_manager_open_camera(camera2_manager_t *manager,
  * Close a camera and free the device.
  *
  * @param device Device to close
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_device_close(camera2_device_t *device);
 
 /**
@@ -346,9 +385,9 @@ typedef enum camera2_request_template {
  * @param device Camera device
  * @param template_id Use case
  * @param request Return location for the request, to free with camera2_request_destroy()
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_device_create_capture_request(const camera2_device_t *device,
                                       camera2_request_template_t template_id,
                                       camera2_request_t **request);
@@ -361,9 +400,9 @@ camera2_device_create_capture_request(const camera2_device_t *device,
  * @param template_id Use case
  * @param physical_ids Physical camera ids
  * @param request Return location for the request, to free with camera2_request_destroy()
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_device_create_capture_request_with_physical_ids(const camera2_device_t *device,
                                                         camera2_request_template_t template_id,
                                                         const camera2_id_list_t *physical_ids,
@@ -392,9 +431,9 @@ camera2_request_copy(const camera2_request_t *request);
  * @param request Capture request
  * @param tag ACAMERA_* tag
  * @param entry Return location for the entry
- * @return ACAMERA_OK, or ACAMERA_ERROR_METADATA_NOT_FOUND if the tag is not set
+ * @return CAMERA2_OK, or CAMERA2_ERROR_METADATA_NOT_FOUND if the tag is not set
  */
-camera_status_t
+camera2_status_t
 camera2_request_get_entry(const camera2_request_t *request,
                           uint32_t tag,
                           camera2_metadata_entry_t *entry);
@@ -405,9 +444,9 @@ camera2_request_get_entry(const camera2_request_t *request,
  * @param request Capture request
  * @param count Return location for the number of tags
  * @param tags Return location for the tags, valid until the request changes
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_get_all_tags(const camera2_request_t *request,
                              int32_t *count,
                              const uint32_t **tags);
@@ -420,44 +459,44 @@ camera2_request_get_all_tags(const camera2_request_t *request,
  * @param tag ACAMERA_* tag
  * @param count Number of values
  * @param data Values, copied
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_u8(camera2_request_t *request,
                              uint32_t tag,
                              uint32_t count,
                              const uint8_t *data);
 
 /** @copydoc camera2_request_set_entry_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_i32(camera2_request_t *request,
                               uint32_t tag,
                               uint32_t count,
                               const int32_t *data);
 
 /** @copydoc camera2_request_set_entry_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_float(camera2_request_t *request,
                                 uint32_t tag,
                                 uint32_t count,
                                 const float *data);
 
 /** @copydoc camera2_request_set_entry_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_i64(camera2_request_t *request,
                               uint32_t tag,
                               uint32_t count,
                               const int64_t *data);
 
 /** @copydoc camera2_request_set_entry_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_double(camera2_request_t *request,
                                  uint32_t tag,
                                  uint32_t count,
                                  const double *data);
 
 /** @copydoc camera2_request_set_entry_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_rational(camera2_request_t *request,
                                    uint32_t tag,
                                    uint32_t count,
@@ -469,9 +508,9 @@ camera2_request_set_entry_rational(camera2_request_t *request,
  *
  * @param request Capture request
  * @param context Pointer to attach
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_set_user_context(camera2_request_t *request,
                                  void *context);
 
@@ -480,9 +519,9 @@ camera2_request_set_user_context(camera2_request_t *request,
  *
  * @param request Capture request
  * @param context Return location for the pointer
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_get_user_context(const camera2_request_t *request,
                                  void **context);
 
@@ -493,9 +532,9 @@ camera2_request_get_user_context(const camera2_request_t *request,
  * @param physical_id Physical camera id
  * @param tag ACAMERA_* tag
  * @param entry Return location for the entry
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_get_entry_physical_camera(const camera2_request_t *request,
                                           const char *physical_id,
                                           uint32_t tag,
@@ -510,9 +549,9 @@ camera2_request_get_entry_physical_camera(const camera2_request_t *request,
  * @param tag ACAMERA_* tag
  * @param count Number of values
  * @param data Values, copied
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_physical_camera_u8(camera2_request_t *request,
                                              const char *physical_id,
                                              uint32_t tag,
@@ -520,7 +559,7 @@ camera2_request_set_entry_physical_camera_u8(camera2_request_t *request,
                                              const uint8_t *data);
 
 /** @copydoc camera2_request_set_entry_physical_camera_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_physical_camera_i32(camera2_request_t *request,
                                               const char *physical_id,
                                               uint32_t tag,
@@ -528,7 +567,7 @@ camera2_request_set_entry_physical_camera_i32(camera2_request_t *request,
                                               const int32_t *data);
 
 /** @copydoc camera2_request_set_entry_physical_camera_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_physical_camera_float(camera2_request_t *request,
                                                 const char *physical_id,
                                                 uint32_t tag,
@@ -536,7 +575,7 @@ camera2_request_set_entry_physical_camera_float(camera2_request_t *request,
                                                 const float *data);
 
 /** @copydoc camera2_request_set_entry_physical_camera_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_physical_camera_i64(camera2_request_t *request,
                                               const char *physical_id,
                                               uint32_t tag,
@@ -544,7 +583,7 @@ camera2_request_set_entry_physical_camera_i64(camera2_request_t *request,
                                               const int64_t *data);
 
 /** @copydoc camera2_request_set_entry_physical_camera_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_physical_camera_double(camera2_request_t *request,
                                                  const char *physical_id,
                                                  uint32_t tag,
@@ -552,7 +591,7 @@ camera2_request_set_entry_physical_camera_double(camera2_request_t *request,
                                                  const double *data);
 
 /** @copydoc camera2_request_set_entry_physical_camera_u8 */
-camera_status_t
+camera2_status_t
 camera2_request_set_entry_physical_camera_rational(camera2_request_t *request,
                                                    const char *physical_id,
                                                    uint32_t tag,
@@ -629,9 +668,9 @@ typedef struct camera2_buffer_removed_listener {
  * @param max_images Most images the application holds at once
  * @param reader Return location for the reader, to free with
  *        camera2_image_reader_destroy()
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_new(int32_t width,
                          int32_t height,
                          int32_t format,
@@ -647,9 +686,9 @@ camera2_image_reader_new(int32_t width,
  * @param usage Android AHARDWAREBUFFER_USAGE_* flags
  * @param max_images Most images the application holds at once
  * @param reader Return location for the reader
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_new_with_usage(int32_t width,
                                     int32_t height,
                                     int32_t format,
@@ -667,9 +706,9 @@ camera2_image_reader_new_with_usage(int32_t width,
  * @param hardware_buffer_format Android AHARDWAREBUFFER_FORMAT_* value
  * @param data_space Android ADATASPACE_* value
  * @param reader Return location for the reader
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_new_with_data_space(int32_t width,
                                          int32_t height,
                                          uint64_t usage,
@@ -691,9 +730,9 @@ camera2_image_reader_destroy(camera2_image_reader_t *reader);
  *
  * @param reader Image reader
  * @param window Return location for the window, owned by the reader
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_get_window(camera2_image_reader_t *reader,
                                 camera2_window_t **window);
 
@@ -702,9 +741,9 @@ camera2_image_reader_get_window(camera2_image_reader_t *reader,
  *
  * @param reader Image reader
  * @param width Return location for the width
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_get_width(const camera2_image_reader_t *reader,
                                int32_t *width);
 
@@ -713,9 +752,9 @@ camera2_image_reader_get_width(const camera2_image_reader_t *reader,
  *
  * @param reader Image reader
  * @param height Return location for the height
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_get_height(const camera2_image_reader_t *reader,
                                 int32_t *height);
 
@@ -724,9 +763,9 @@ camera2_image_reader_get_height(const camera2_image_reader_t *reader,
  *
  * @param reader Image reader
  * @param format Return location for the format
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_get_format(const camera2_image_reader_t *reader,
                                 int32_t *format);
 
@@ -735,9 +774,9 @@ camera2_image_reader_get_format(const camera2_image_reader_t *reader,
  *
  * @param reader Image reader
  * @param max_images Return location for the count
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_get_max_images(const camera2_image_reader_t *reader,
                                     int32_t *max_images);
 
@@ -747,10 +786,10 @@ camera2_image_reader_get_max_images(const camera2_image_reader_t *reader,
  * @param reader Image reader
  * @param image Return location for the image, to free with
  *        camera2_image_destroy()
- * @return AMEDIA_OK, AMEDIA_IMGREADER_NO_BUFFER_AVAILABLE if the queue is
- *         empty, or AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED
+ * @return CAMERA2_OK, CAMERA2_ERROR_NO_BUFFER_AVAILABLE if the queue is
+ *         empty, or CAMERA2_ERROR_MAX_IMAGES_ACQUIRED
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_acquire_next_image(camera2_image_reader_t *reader,
                                         camera2_image_t **image);
 
@@ -760,10 +799,10 @@ camera2_image_reader_acquire_next_image(camera2_image_reader_t *reader,
  * @param reader Image reader
  * @param image Return location for the image, to free with
  *        camera2_image_destroy()
- * @return AMEDIA_OK, AMEDIA_IMGREADER_NO_BUFFER_AVAILABLE if the queue is
- *         empty, or AMEDIA_IMGREADER_MAX_IMAGES_ACQUIRED
+ * @return CAMERA2_OK, CAMERA2_ERROR_NO_BUFFER_AVAILABLE if the queue is
+ *         empty, or CAMERA2_ERROR_MAX_IMAGES_ACQUIRED
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_acquire_latest_image(camera2_image_reader_t *reader,
                                           camera2_image_t **image);
 
@@ -774,9 +813,9 @@ camera2_image_reader_acquire_latest_image(camera2_image_reader_t *reader,
  * @param image Return location for the image
  * @param acquire_fence_fd Return location for a fence to wait on before
  *        reading, or -1
- * @return AMEDIA_OK on success or an AMEDIA_* error
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_acquire_next_image_async(camera2_image_reader_t *reader,
                                               camera2_image_t **image,
                                               int *acquire_fence_fd);
@@ -788,9 +827,9 @@ camera2_image_reader_acquire_next_image_async(camera2_image_reader_t *reader,
  * @param image Return location for the image
  * @param acquire_fence_fd Return location for a fence to wait on before
  *        reading, or -1
- * @return AMEDIA_OK on success or an AMEDIA_* error
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_acquire_latest_image_async(camera2_image_reader_t *reader,
                                                 camera2_image_t **image,
                                                 int *acquire_fence_fd);
@@ -800,9 +839,9 @@ camera2_image_reader_acquire_latest_image_async(camera2_image_reader_t *reader,
  *
  * @param reader Image reader
  * @param listener Listener, copied, or NULL to remove it
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_set_image_listener(camera2_image_reader_t *reader,
                                         const camera2_image_listener_t *listener);
 
@@ -811,9 +850,9 @@ camera2_image_reader_set_image_listener(camera2_image_reader_t *reader,
  *
  * @param reader Image reader
  * @param listener Listener, copied, or NULL to remove it
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_reader_set_buffer_removed_listener(camera2_image_reader_t *reader,
                                                  const camera2_buffer_removed_listener_t *listener);
 
@@ -850,9 +889,9 @@ camera2_image_destroy_async(camera2_image_t *image,
  *
  * @param image Image
  * @param width Return location for the width
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_width(const camera2_image_t *image,
                         int32_t *width);
 
@@ -861,9 +900,9 @@ camera2_image_get_width(const camera2_image_t *image,
  *
  * @param image Image
  * @param height Return location for the height
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_height(const camera2_image_t *image,
                          int32_t *height);
 
@@ -872,9 +911,9 @@ camera2_image_get_height(const camera2_image_t *image,
  *
  * @param image Image
  * @param format Return location for the format
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_format(const camera2_image_t *image,
                          int32_t *format);
 
@@ -883,9 +922,9 @@ camera2_image_get_format(const camera2_image_t *image,
  *
  * @param image Image
  * @param rect Return location for the rectangle
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_crop_rect(const camera2_image_t *image,
                             camera2_rect_t *rect);
 
@@ -895,9 +934,9 @@ camera2_image_get_crop_rect(const camera2_image_t *image,
  * @param image Image
  * @param timestamp_ns Return location for the time in nanoseconds, matches
  *        ACAMERA_SENSOR_TIMESTAMP in the capture result
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_timestamp(const camera2_image_t *image,
                             int64_t *timestamp_ns);
 
@@ -906,9 +945,9 @@ camera2_image_get_timestamp(const camera2_image_t *image,
  *
  * @param image Image
  * @param count Return location for the number of planes
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_number_of_planes(const camera2_image_t *image,
                                    int32_t *count);
 
@@ -918,9 +957,9 @@ camera2_image_get_number_of_planes(const camera2_image_t *image,
  * @param image Image
  * @param plane Plane index
  * @param pixel_stride Return location for the stride
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_plane_pixel_stride(const camera2_image_t *image,
                                      int plane,
                                      int32_t *pixel_stride);
@@ -931,9 +970,9 @@ camera2_image_get_plane_pixel_stride(const camera2_image_t *image,
  * @param image Image
  * @param plane Plane index
  * @param row_stride Return location for the stride
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_plane_row_stride(const camera2_image_t *image,
                                    int plane,
                                    int32_t *row_stride);
@@ -945,9 +984,9 @@ camera2_image_get_plane_row_stride(const camera2_image_t *image,
  * @param plane Plane index
  * @param data Return location for the pixels, valid until the image is destroyed
  * @param length Return location for the length in bytes
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_plane_data(const camera2_image_t *image,
                              int plane,
                              uint8_t **data,
@@ -958,9 +997,9 @@ camera2_image_get_plane_data(const camera2_image_t *image,
  *
  * @param image Image
  * @param buffer Return location for the buffer, valid until the image is destroyed
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_hardware_buffer(const camera2_image_t *image,
                                   camera2_hardware_buffer_t **buffer);
 
@@ -969,9 +1008,9 @@ camera2_image_get_hardware_buffer(const camera2_image_t *image,
  *
  * @param image Image
  * @param data_space Return location for an Android ADATASPACE_* value
- * @return AMEDIA_OK on success or an AMEDIA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-media_status_t
+camera2_status_t
 camera2_image_get_data_space(const camera2_image_t *image,
                              int32_t *data_space);
 
@@ -999,9 +1038,9 @@ typedef struct camera2_session_output_container camera2_session_output_container
  * @param window Window from camera2_image_reader_get_window()
  * @param target Return location for the target, to free with
  *        camera2_output_target_destroy()
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_output_target_new(camera2_window_t *window,
                           camera2_output_target_t **target);
 
@@ -1019,9 +1058,9 @@ camera2_output_target_destroy(camera2_output_target_t *target);
  *
  * @param request Capture request
  * @param target Output target
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_add_target(camera2_request_t *request,
                            const camera2_output_target_t *target);
 
@@ -1030,9 +1069,9 @@ camera2_request_add_target(camera2_request_t *request,
  *
  * @param request Capture request
  * @param target Output target
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_request_remove_target(camera2_request_t *request,
                               const camera2_output_target_t *target);
 
@@ -1042,9 +1081,9 @@ camera2_request_remove_target(camera2_request_t *request,
  * @param window Window from camera2_image_reader_get_window()
  * @param output Return location for the output, to free with
  *        camera2_session_output_destroy()
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_output_new(camera2_window_t *window,
                            camera2_session_output_t **output);
 
@@ -1053,9 +1092,9 @@ camera2_session_output_new(camera2_window_t *window,
  *
  * @param window First window
  * @param output Return location for the output
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_shared_output_new(camera2_window_t *window,
                                   camera2_session_output_t **output);
 
@@ -1064,9 +1103,9 @@ camera2_session_shared_output_new(camera2_window_t *window,
  *
  * @param output Output from camera2_session_shared_output_new()
  * @param window Window to add
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_shared_output_add(camera2_session_output_t *output,
                                   camera2_window_t *window);
 
@@ -1075,9 +1114,9 @@ camera2_session_shared_output_add(camera2_session_output_t *output,
  *
  * @param output Output from camera2_session_shared_output_new()
  * @param window Window to remove
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_shared_output_remove(camera2_session_output_t *output,
                                      camera2_window_t *window);
 
@@ -1087,9 +1126,9 @@ camera2_session_shared_output_remove(camera2_session_output_t *output,
  * @param window Window to draw into
  * @param physical_id Physical camera id
  * @param output Return location for the output
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_physical_output_new(camera2_window_t *window,
                                     const char *physical_id,
                                     camera2_session_output_t **output);
@@ -1107,9 +1146,9 @@ camera2_session_output_destroy(camera2_session_output_t *output);
  *
  * @param container Return location for the set, to free with
  *        camera2_session_output_container_destroy()
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_output_container_new(camera2_session_output_container_t **container);
 
 /**
@@ -1125,9 +1164,9 @@ camera2_session_output_container_destroy(camera2_session_output_container_t *con
  *
  * @param container Output set
  * @param output Output to add
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_output_container_add(camera2_session_output_container_t *container,
                                      const camera2_session_output_t *output);
 
@@ -1136,9 +1175,9 @@ camera2_session_output_container_add(camera2_session_output_container_t *contain
  *
  * @param container Output set
  * @param output Output to remove
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_output_container_remove(camera2_session_output_container_t *container,
                                         const camera2_session_output_t *output);
 
@@ -1231,9 +1270,9 @@ typedef void (*camera2_window_prepared_callback_t)(camera2_session_t *session,
  * @param session Return location for the session, it is freed after
  *        on_closed, once camera2_session_close() was called or the device
  *        closed
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_device_create_capture_session(camera2_device_t *device,
                                       const camera2_session_output_container_t *outputs,
                                       const camera2_session_listener_t *listener,
@@ -1248,9 +1287,9 @@ camera2_device_create_capture_session(camera2_device_t *device,
  * @param parameters Request holding the session settings
  * @param listener Listener, copied, or NULL
  * @param session Return location for the session
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_device_create_capture_session_with_session_parameters(camera2_device_t *device,
                                                               const camera2_session_output_container_t *outputs,
                                                               const camera2_request_t *parameters,
@@ -1263,10 +1302,10 @@ camera2_device_create_capture_session_with_session_parameters(camera2_device_t *
  *
  * @param device Camera device
  * @param outputs Outputs to check
- * @return ACAMERA_OK if supported, ACAMERA_ERROR_STREAM_CONFIGURE_FAIL if
- *         not, or ACAMERA_ERROR_UNSUPPORTED_OPERATION if the camera cannot tell
+ * @return CAMERA2_OK if supported, CAMERA2_ERROR_STREAM_CONFIGURE_FAIL if
+ *         not, or CAMERA2_ERROR_UNSUPPORTED if the camera cannot tell
  */
-camera_status_t
+camera2_status_t
 camera2_device_is_session_configuration_supported(const camera2_device_t *device,
                                                   const camera2_session_output_container_t *outputs);
 
@@ -1284,9 +1323,9 @@ camera2_session_close(camera2_session_t *session);
  *
  * @param session Capture session
  * @param device Return location for the device
- * @return ACAMERA_OK on success or ACAMERA_ERROR_SESSION_CLOSED
+ * @return CAMERA2_OK on success or CAMERA2_ERROR_SESSION_CLOSED
  */
-camera_status_t
+camera2_status_t
 camera2_session_get_device(camera2_session_t *session,
                            camera2_device_t **device);
 
@@ -1305,9 +1344,9 @@ camera2_session_get_device(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_capture(camera2_session_t *session,
                         const camera2_capture_listener_t *listener,
                         int count,
@@ -1323,9 +1362,9 @@ camera2_session_capture(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_set_repeating_request(camera2_session_t *session,
                                       const camera2_capture_listener_t *listener,
                                       int count,
@@ -1336,18 +1375,18 @@ camera2_session_set_repeating_request(camera2_session_t *session,
  * Stop the repeating request.
  *
  * @param session Capture session
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_stop_repeating(camera2_session_t *session);
 
 /**
  * Drop all pending and repeating captures as fast as possible.
  *
  * @param session Capture session
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_abort_captures(camera2_session_t *session);
 
 /**
@@ -1355,9 +1394,9 @@ camera2_session_abort_captures(camera2_session_t *session);
  *
  * @param session Capture session
  * @param output Shared output of the session
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_update_shared_output(camera2_session_t *session,
                                      camera2_session_output_t *output);
 
@@ -1370,9 +1409,9 @@ camera2_session_update_shared_output(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_logical_camera_capture(camera2_session_t *session,
                                        const camera2_capture_listener_t *listener,
                                        int count,
@@ -1388,9 +1427,9 @@ camera2_session_logical_camera_capture(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_logical_camera_set_repeating_request(camera2_session_t *session,
                                                      const camera2_capture_listener_t *listener,
                                                      int count,
@@ -1405,9 +1444,9 @@ camera2_session_logical_camera_set_repeating_request(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_capture_v2(camera2_session_t *session,
                            const camera2_capture_listener_t *listener,
                            int count,
@@ -1423,9 +1462,9 @@ camera2_session_capture_v2(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_set_repeating_request_v2(camera2_session_t *session,
                                          const camera2_capture_listener_t *listener,
                                          int count,
@@ -1441,9 +1480,9 @@ camera2_session_set_repeating_request_v2(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_logical_camera_capture_v2(camera2_session_t *session,
                                           const camera2_capture_listener_t *listener,
                                           int count,
@@ -1459,9 +1498,9 @@ camera2_session_logical_camera_capture_v2(camera2_session_t *session,
  * @param count Number of requests
  * @param requests Requests, read during the call
  * @param sequence_id Return location for the sequence id, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_logical_camera_set_repeating_request_v2(camera2_session_t *session,
                                                         const camera2_capture_listener_t *listener,
                                                         int count,
@@ -1474,9 +1513,9 @@ camera2_session_logical_camera_set_repeating_request_v2(camera2_session_t *sessi
  * @param session Capture session
  * @param user_data Passed to the callback
  * @param callback Callback, or NULL
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_set_window_prepared_callback(camera2_session_t *session,
                                              void *user_data,
                                              camera2_window_prepared_callback_t callback);
@@ -1487,9 +1526,9 @@ camera2_session_set_window_prepared_callback(camera2_session_t *session,
  *
  * @param session Capture session
  * @param window Window of one of the session's outputs
- * @return ACAMERA_OK on success or an ACAMERA_ERROR_* value
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
  */
-camera_status_t
+camera2_status_t
 camera2_session_prepare_window(camera2_session_t *session,
                                camera2_window_t *window);
 

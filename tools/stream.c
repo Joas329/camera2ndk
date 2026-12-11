@@ -37,11 +37,11 @@ signal_locked(void)
 }
 
 static void
-check(int status,
+check(camera2_status_t status,
       const char *what)
 {
-    if (status != 0) {
-        g_warning("%s failed: %d", what, status);
+    if (status != CAMERA2_OK) {
+        g_warning("%s failed: %s", what, camera2_status_to_string(status));
         exit(1);
     }
 }
@@ -53,10 +53,10 @@ mean_luma(const camera2_image_t *image)
     uint8_t *data;
     int length;
 
-    if (camera2_image_get_width(image, &width) != AMEDIA_OK ||
-        camera2_image_get_height(image, &height) != AMEDIA_OK ||
-        camera2_image_get_plane_row_stride(image, 0, &row_stride) != AMEDIA_OK ||
-        camera2_image_get_plane_data(image, 0, &data, &length) != AMEDIA_OK)
+    if (camera2_image_get_width(image, &width) != CAMERA2_OK ||
+        camera2_image_get_height(image, &height) != CAMERA2_OK ||
+        camera2_image_get_plane_row_stride(image, 0, &row_stride) != CAMERA2_OK ||
+        camera2_image_get_plane_data(image, 0, &data, &length) != CAMERA2_OK)
         return -1;
 
     /* Plane 0 of YUV_420_888 is Y, one byte per pixel, rows are row_stride bytes apart, which can be more than width. */
@@ -79,7 +79,7 @@ on_image_available(camera2_image_reader_t *reader,
 
     /* Every acquired image has to be destroyed, or the reader runs out of buffers and the camera stops delivering frames. */
     camera2_image_t *image = NULL;
-    if (camera2_image_reader_acquire_latest_image(reader, &image) != AMEDIA_OK)
+    if (camera2_image_reader_acquire_latest_image(reader, &image) != CAMERA2_OK)
         return;
 
     double luma = mean_luma(image);
@@ -104,7 +104,7 @@ pick_size(const camera2_metadata_t *characteristics,
     *width = 640;
     *height = 480;
 
-    if (camera2_metadata_get_entry(characteristics, ACAMERA_SCALER_AVAILABLE_STREAM_CONFIGURATIONS, &e) != ACAMERA_OK)
+    if (camera2_metadata_get_entry(characteristics, ACAMERA_SCALER_AVAILABLE_STREAM_CONFIGURATIONS, &e) != CAMERA2_OK)
         return;
 
     int32_t best = -1;
@@ -134,13 +134,13 @@ on_completed(camera2_session_t *session,
     int64_t frame = -1, exposure = -1, duration = -1;
     int32_t iso = -1;
 
-    if (camera2_metadata_get_entry(result, ACAMERA_SYNC_FRAME_NUMBER, &e) == ACAMERA_OK)
+    if (camera2_metadata_get_entry(result, ACAMERA_SYNC_FRAME_NUMBER, &e) == CAMERA2_OK)
         frame = e.data.i64[0];
-    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_SENSITIVITY, &e) == ACAMERA_OK)
+    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_SENSITIVITY, &e) == CAMERA2_OK)
         iso = e.data.i32[0];
-    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_EXPOSURE_TIME, &e) == ACAMERA_OK)
+    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_EXPOSURE_TIME, &e) == CAMERA2_OK)
         exposure = e.data.i64[0];
-    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_FRAME_DURATION, &e) == ACAMERA_OK)
+    if (camera2_metadata_get_entry(result, ACAMERA_SENSOR_FRAME_DURATION, &e) == CAMERA2_OK)
         duration = e.data.i64[0];
 
     pthread_mutex_lock(&lock);

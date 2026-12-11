@@ -25,22 +25,22 @@ entry_from_ndk(camera2_metadata_entry_t *entry,
     entry->data.u8 = e->data.u8;
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_metadata_get_entry(const camera2_metadata_t *metadata,
                            uint32_t tag,
                            camera2_metadata_entry_t *entry)
 {
     if (!metadata || !entry)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     ACameraMetadata_const_entry e;
     camera_status_t status = ACameraMetadata_getConstEntry(metadata->ndk, tag, &e);
 
     if (status != ACAMERA_OK)
-        return status;
+        return status_from_camera(status);
 
     entry_from_ndk(entry, &e);
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
 EXPORT void
@@ -52,15 +52,15 @@ camera2_metadata_destroy(camera2_metadata_t *metadata)
     free(metadata);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_metadata_get_all_tags(const camera2_metadata_t *metadata,
                               int32_t *count,
                               const uint32_t **tags)
 {
     if (!metadata)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
-    return ACameraMetadata_getAllTags(metadata->ndk, count, tags);
+    return status_from_camera(ACameraMetadata_getAllTags(metadata->ndk, count, tags));
 }
 
 EXPORT camera2_metadata_t *
@@ -171,14 +171,14 @@ same_listener(const camera2_extended_availability_listener_t *a,
            a->on_physical_camera_unavailable == b->on_physical_camera_unavailable;
 }
 
-static camera_status_t
+static camera2_status_t
 register_availability(camera2_manager_t *manager,
                       const camera2_extended_availability_listener_t *listener,
                       bool extended)
 {
     struct availability *a = calloc(1, sizeof(*a));
     if (!a)
-        return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
+        return CAMERA2_ERROR_NOT_ENOUGH_MEMORY;
 
     a->listener = *listener;
     a->extended = extended;
@@ -206,17 +206,17 @@ register_availability(camera2_manager_t *manager,
 
     if (status != ACAMERA_OK) {
         free(a);
-        return status;
+        return status_from_camera(status);
     }
 
     pthread_mutex_lock(&manager->lock);
     a->next = manager->availability;
     manager->availability = a;
     pthread_mutex_unlock(&manager->lock);
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
-static camera_status_t
+static camera2_status_t
 unregister_availability(camera2_manager_t *manager,
                         const camera2_extended_availability_listener_t *listener,
                         bool extended)
@@ -238,7 +238,7 @@ unregister_availability(camera2_manager_t *manager,
         break;
     }
     pthread_mutex_unlock(&manager->lock);
-    return status;
+    return status_from_camera(status);
 }
 
 /* The basic listener is the extended one with the extra callbacks NULL. */
@@ -286,18 +286,18 @@ camera2_manager_destroy(camera2_manager_t *manager)
     free(manager);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_manager_get_camera_ids(camera2_manager_t *manager,
                                camera2_id_list_t **ids)
 {
     if (!manager || !ids)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     ACameraIdList *ndk = NULL;
     camera_status_t status = ACameraManager_getCameraIdList(manager->ndk, &ndk);
 
     if (status != ACAMERA_OK)
-        return status;
+        return status_from_camera(status);
 
     camera2_id_list_t *list = calloc(1, sizeof(*list));
     if (list)
@@ -306,7 +306,7 @@ camera2_manager_get_camera_ids(camera2_manager_t *manager,
     if (!list || !list->ids) {
         free(list);
         ACameraManager_deleteCameraIdList(ndk);
-        return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
+        return CAMERA2_ERROR_NOT_ENOUGH_MEMORY;
     }
 
     for (int i = 0; i < ndk->numCameras; i++)
@@ -315,7 +315,7 @@ camera2_manager_get_camera_ids(camera2_manager_t *manager,
 
     ACameraManager_deleteCameraIdList(ndk);
     *ids = list;
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
 EXPORT void
@@ -331,70 +331,70 @@ camera2_id_list_destroy(camera2_id_list_t *ids)
     free(ids);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_manager_get_characteristics(camera2_manager_t *manager,
                                     const char *camera_id,
                                     camera2_metadata_t **characteristics)
 {
     if (!manager || !camera_id || !characteristics)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     ACameraMetadata *ndk = NULL;
     camera_status_t status = ACameraManager_getCameraCharacteristics(manager->ndk, camera_id, &ndk);
 
     if (status != ACAMERA_OK)
-        return status;
+        return status_from_camera(status);
 
     camera2_metadata_t *metadata = calloc(1, sizeof(*metadata));
 
     if (!metadata) {
         ACameraMetadata_free(ndk);
-        return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
+        return CAMERA2_ERROR_NOT_ENOUGH_MEMORY;
     }
 
     metadata->ndk = ndk;
     *characteristics = metadata;
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_manager_register_availability_callback(camera2_manager_t *manager,
                                                const camera2_availability_listener_t *listener)
 {
     if (!manager || !listener)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     camera2_extended_availability_listener_t extended = extend(listener);
     return register_availability(manager, &extended, false);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_manager_unregister_availability_callback(camera2_manager_t *manager,
                                                  const camera2_availability_listener_t *listener)
 {
     if (!manager || !listener)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     camera2_extended_availability_listener_t extended = extend(listener);
     return unregister_availability(manager, &extended, false);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_manager_register_extended_availability_callback(camera2_manager_t *manager,
                                                         const camera2_extended_availability_listener_t *listener)
 {
     if (!manager || !listener)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     return register_availability(manager, listener, true);
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_manager_unregister_extended_availability_callback(camera2_manager_t *manager,
                                                           const camera2_extended_availability_listener_t *listener)
 {
     if (!manager || !listener)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     return unregister_availability(manager, listener, true);
 }

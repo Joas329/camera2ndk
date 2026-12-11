@@ -44,11 +44,11 @@ int main(int argc, char **argv)
     };
 
     camera2_device_t *device = NULL;
-    camera_status_t status = camera2_manager_open_camera(manager, argv[1], &listener, &device);
+    camera2_status_t status = camera2_manager_open_camera(manager, argv[1], &listener, &device);
 
-    if (status != ACAMERA_OK)
+    if (status != CAMERA2_OK)
     {
-        g_warning("camera2_manager_open_camera failed: %d", status);
+        g_warning("camera2_manager_open_camera failed: %s", camera2_status_to_string(status));
         camera2_manager_destroy(manager);
         return 1;
     }
@@ -57,7 +57,7 @@ int main(int argc, char **argv)
     sleep(seconds);
 
     status = camera2_device_close(device);
-    g_message("closed: %d", status);
+    g_message("closed: %s", camera2_status_to_string(status));
     camera2_manager_destroy(manager);
     return 0;
 }

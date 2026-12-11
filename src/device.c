@@ -41,19 +41,19 @@ on_error(void *context,
 
 /* Device */
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_manager_open_camera(camera2_manager_t *manager,
                             const char *camera_id,
                             const camera2_device_listener_t *listener,
                             camera2_device_t **device)
 {
     if (!manager || !camera_id || !device)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     camera2_device_t *d = calloc(1, sizeof(*d));
 
     if (!d)
-        return ACAMERA_ERROR_NOT_ENOUGH_MEMORY;
+        return CAMERA2_ERROR_NOT_ENOUGH_MEMORY;
 
     if (listener)
         d->listener = *listener;
@@ -67,23 +67,23 @@ camera2_manager_open_camera(camera2_manager_t *manager,
 
     if (status != ACAMERA_OK) {
         free(d);
-        return status;
+        return status_from_camera(status);
     }
 
     *device = d;
-    return ACAMERA_OK;
+    return CAMERA2_OK;
 }
 
-EXPORT camera_status_t
+EXPORT camera2_status_t
 camera2_device_close(camera2_device_t *device)
 {
     if (!device)
-        return ACAMERA_ERROR_INVALID_PARAMETER;
+        return CAMERA2_ERROR_INVALID_PARAMETER;
 
     /* No callbacks arrive after this returns, so freeing is safe. */
     camera_status_t status = ACameraDevice_close(device->ndk);
     free(device);
-    return status;
+    return status_from_camera(status);
 }
 
 EXPORT const char *

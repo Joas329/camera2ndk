@@ -15,6 +15,8 @@
 #include <camera/NdkCameraDevice.h>
 #include <camera/NdkCaptureRequest.h>
 #include <camera/NdkCameraCaptureSession.h>
+#include <camera/NdkCameraError.h>
+#include <media/NdkMediaError.h>
 
 #include <pthread.h>
 
@@ -142,5 +144,23 @@ struct camera2_session {
 void
 entry_from_ndk(camera2_metadata_entry_t *entry,
                const ACameraMetadata_const_entry *e);
+
+/**
+ * Translate an Android camera status to a camera2 status.
+ *
+ * @param status Status returned by an ACamera* function
+ * @return The matching CAMERA2_* value, CAMERA2_ERROR_UNKNOWN if there is none
+ */
+camera2_status_t
+status_from_camera(camera_status_t status);
+
+/**
+ * Translate an Android media status to a camera2 status.
+ *
+ * @param status Status returned by an AImage* function
+ * @return The matching CAMERA2_* value, CAMERA2_ERROR_UNKNOWN if there is none
+ */
+camera2_status_t
+status_from_media(media_status_t status);
 
 #endif /* PRIVATE_H */

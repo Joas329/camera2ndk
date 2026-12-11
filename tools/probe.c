@@ -17,8 +17,8 @@ int main(void)
     }
 
     camera2_id_list_t *ids = NULL;
-    camera_status_t status = camera2_manager_get_camera_ids(manager, &ids);
-    if (status != ACAMERA_OK) {
+    camera2_status_t status = camera2_manager_get_camera_ids(manager, &ids);
+    if (status != CAMERA2_OK) {
         g_warning("camera2_manager_get_camera_ids failed: %d", status);
         return 1;
     }
@@ -26,7 +26,7 @@ int main(void)
     g_message("%d camera(s)", ids->count);
     for (int i = 0; i < ids->count; i++) {
         camera2_metadata_t *characteristics = NULL;
-        if (camera2_manager_get_characteristics(manager, ids->ids[i], &characteristics) != ACAMERA_OK)
+        if (camera2_manager_get_characteristics(manager, ids->ids[i], &characteristics) != CAMERA2_OK)
             continue;
 
         camera2_metadata_entry_t facing = { 0 }, level = { 0 };
