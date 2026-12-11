@@ -9,6 +9,11 @@
 #include "private.h"
 
 /* Metadata */
+_Static_assert((int)CAMERA2_TYPE_BYTE == (int)ACAMERA_TYPE_BYTE, "type");
+_Static_assert((int)CAMERA2_TYPE_INT32 == (int)ACAMERA_TYPE_INT32, "type");
+_Static_assert((int)CAMERA2_TYPE_FLOAT == (int)ACAMERA_TYPE_FLOAT, "type");
+_Static_assert((int)CAMERA2_TYPE_INT64 == (int)ACAMERA_TYPE_INT64, "type");
+_Static_assert((int)CAMERA2_TYPE_DOUBLE == (int)ACAMERA_TYPE_DOUBLE, "type");
 _Static_assert((int)CAMERA2_TYPE_RATIONAL == (int)ACAMERA_TYPE_RATIONAL, "type");
 _Static_assert(sizeof(camera2_rational_t) == sizeof(ACameraMetadata_rational), "rational");
 
