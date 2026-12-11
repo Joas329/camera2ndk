@@ -8,7 +8,7 @@
  * stream: open a camera, stream YUV frames into an image reader and print
  * what the camera reports for each frame.
  *
- *   stream <camera id> <empty> auto exposure
+ *   stream <camera id>                      auto exposure
  *   stream <camera id> <iso> <exposure ms>  manual exposure
  */
 
@@ -100,9 +100,9 @@ pick_size(const camera2_metadata_t *characteristics,
 {
     camera2_metadata_entry_t e;
 
-    /* Lets try to fetch a size that no camera supports, so that we can see if the code handles this gracefully. */
-    *width = 1000;
-    *height = 700;
+    /* Used if the camera lists no YUV output size. */
+    *width = 640;
+    *height = 480;
 
     if (camera2_metadata_get_entry(characteristics, ACAMERA_SCALER_AVAILABLE_STREAM_CONFIGURATIONS, &e) != ACAMERA_OK)
         return;
@@ -242,11 +242,13 @@ int
 main(int argc, 
     char **argv)
 {
-    if (argc != 2) {
-        fprintf(stderr, "usage: copy <camera id>\n");
+    if (argc != 2 && argc != 4) {
+        fprintf(stderr, "usage: stream <camera id> [<iso> <exposure ms>]\n");
         return 2;
     }
+
     const char *camera_id = argv[1];
+    bool manual = argc == 4;
 
     camera2_manager_t *manager = camera2_manager_new();
     if (!manager) {
@@ -297,11 +299,6 @@ main(int argc,
     check(camera2_output_target_new(window, &target), "output_target_new");
     check(camera2_request_add_target(request, target), "add_target");
 
-    if (argc != 4) {
-        fprintf(stderr, "usage: stream <camera id> [<iso> <exposure ms>]\n");
-        return 2;
-    }
-    bool manual = argc == 4;
     if (manual) {
         uint8_t ae_mode = ACAMERA_CONTROL_AE_MODE_OFF;
         int32_t iso = atoi(argv[2]);
