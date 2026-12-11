@@ -8,13 +8,6 @@
 
 #include <stdlib.h>
 
-_Static_assert((int)CAMERA2_TEMPLATE_PREVIEW == (int)TEMPLATE_PREVIEW, "template");
-_Static_assert((int)CAMERA2_TEMPLATE_STILL_CAPTURE == (int)TEMPLATE_STILL_CAPTURE, "template");
-_Static_assert((int)CAMERA2_TEMPLATE_RECORD == (int)TEMPLATE_RECORD, "template");
-_Static_assert((int)CAMERA2_TEMPLATE_VIDEO_SNAPSHOT == (int)TEMPLATE_VIDEO_SNAPSHOT, "template");
-_Static_assert((int)CAMERA2_TEMPLATE_ZERO_SHUTTER_LAG == (int)TEMPLATE_ZERO_SHUTTER_LAG, "template");
-_Static_assert((int)CAMERA2_TEMPLATE_MANUAL == (int)TEMPLATE_MANUAL, "template");
-
 /* Wrap a new Android request. On failure the Android request is freed. */
 static camera2_status_t
 wrap(ACaptureRequest *ndk,

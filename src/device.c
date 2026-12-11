@@ -8,12 +8,6 @@
 
 #include <stdlib.h>
 
-_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_IN_USE == (int)ERROR_CAMERA_IN_USE, "device error");
-_Static_assert((int)CAMERA2_DEVICE_ERROR_MAX_CAMERAS_IN_USE == (int)ERROR_MAX_CAMERAS_IN_USE, "device error");
-_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_DISABLED == (int)ERROR_CAMERA_DISABLED, "device error");
-_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_DEVICE == (int)ERROR_CAMERA_DEVICE, "device error");
-_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_SERVICE == (int)ERROR_CAMERA_SERVICE, "device error");
-
 /* Callbacks */
 
 static void

@@ -10,9 +10,6 @@
 #include <string.h>
 #include <stdatomic.h>
 
-_Static_assert((int)CAMERA2_TYPE_RATIONAL == (int)ACAMERA_TYPE_RATIONAL, "type");
-_Static_assert(sizeof(camera2_rational_t) == sizeof(ACameraMetadata_rational), "rational");
-
 /* Metadata */
 
 void

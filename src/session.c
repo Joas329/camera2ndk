@@ -8,10 +8,6 @@
 
 #include <stdlib.h>
 
-_Static_assert((int)CAMERA2_CAPTURE_FAILURE_REASON_FLUSHED == (int)CAPTURE_FAILURE_REASON_FLUSHED, "failure reason");
-_Static_assert((int)CAMERA2_CAPTURE_FAILURE_REASON_ERROR == (int)CAPTURE_FAILURE_REASON_ERROR, "failure reason");
-_Static_assert(CAMERA2_CAPTURE_SEQUENCE_ID_NONE == CAPTURE_SEQUENCE_ID_NONE, "sequence id");
-
 /* State callbacks */
 
 /* Android calls these with the camera2_session_t as context. */

@@ -8,25 +8,6 @@
 
 #include <stdlib.h>
 
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGBA_8888 == (int)AIMAGE_FORMAT_RGBA_8888, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGBX_8888 == (int)AIMAGE_FORMAT_RGBX_8888, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGB_888 == (int)AIMAGE_FORMAT_RGB_888, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGB_565 == (int)AIMAGE_FORMAT_RGB_565, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGBA_FP16 == (int)AIMAGE_FORMAT_RGBA_FP16, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW16 == (int)AIMAGE_FORMAT_RAW16, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_PRIVATE == (int)AIMAGE_FORMAT_PRIVATE, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_YUV_420_888 == (int)AIMAGE_FORMAT_YUV_420_888, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW_PRIVATE == (int)AIMAGE_FORMAT_RAW_PRIVATE, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW10 == (int)AIMAGE_FORMAT_RAW10, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW12 == (int)AIMAGE_FORMAT_RAW12, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_JPEG == (int)AIMAGE_FORMAT_JPEG, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_DEPTH_POINT_CLOUD == (int)AIMAGE_FORMAT_DEPTH_POINT_CLOUD, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_Y8 == (int)AIMAGE_FORMAT_Y8, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_DEPTH16 == (int)AIMAGE_FORMAT_DEPTH16, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_HEIC == (int)AIMAGE_FORMAT_HEIC, "image format");
-_Static_assert((int)CAMERA2_IMAGE_FORMAT_DEPTH_JPEG == (int)AIMAGE_FORMAT_DEPTH_JPEG, "image format");
-_Static_assert(sizeof(camera2_rect_t) == sizeof(AImageCropRect), "rect");
-
 /* Image reader */
 
 /*

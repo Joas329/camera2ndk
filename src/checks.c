@@ -8,6 +8,45 @@
 
 #include "private.h"
 
+/* Metadata */
+_Static_assert((int)CAMERA2_TYPE_RATIONAL == (int)ACAMERA_TYPE_RATIONAL, "type");
+_Static_assert(sizeof(camera2_rational_t) == sizeof(ACameraMetadata_rational), "rational");
+
+/* Device */
+_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_IN_USE == (int)ERROR_CAMERA_IN_USE, "device error");
+_Static_assert((int)CAMERA2_DEVICE_ERROR_MAX_CAMERAS_IN_USE == (int)ERROR_MAX_CAMERAS_IN_USE, "device error");
+_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_DISABLED == (int)ERROR_CAMERA_DISABLED, "device error");
+_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_DEVICE == (int)ERROR_CAMERA_DEVICE, "device error");
+_Static_assert((int)CAMERA2_DEVICE_ERROR_CAMERA_SERVICE == (int)ERROR_CAMERA_SERVICE, "device error");
+
+/* Request */
+_Static_assert((int)CAMERA2_TEMPLATE_PREVIEW == (int)TEMPLATE_PREVIEW, "template");
+_Static_assert((int)CAMERA2_TEMPLATE_STILL_CAPTURE == (int)TEMPLATE_STILL_CAPTURE, "template");
+_Static_assert((int)CAMERA2_TEMPLATE_RECORD == (int)TEMPLATE_RECORD, "template");
+_Static_assert((int)CAMERA2_TEMPLATE_VIDEO_SNAPSHOT == (int)TEMPLATE_VIDEO_SNAPSHOT, "template");
+_Static_assert((int)CAMERA2_TEMPLATE_ZERO_SHUTTER_LAG == (int)TEMPLATE_ZERO_SHUTTER_LAG, "template");
+_Static_assert((int)CAMERA2_TEMPLATE_MANUAL == (int)TEMPLATE_MANUAL, "template");
+
+/* Image formats */
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGBA_8888 == (int)AIMAGE_FORMAT_RGBA_8888, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGBX_8888 == (int)AIMAGE_FORMAT_RGBX_8888, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGB_888 == (int)AIMAGE_FORMAT_RGB_888, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGB_565 == (int)AIMAGE_FORMAT_RGB_565, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RGBA_FP16 == (int)AIMAGE_FORMAT_RGBA_FP16, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW16 == (int)AIMAGE_FORMAT_RAW16, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_PRIVATE == (int)AIMAGE_FORMAT_PRIVATE, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_YUV_420_888 == (int)AIMAGE_FORMAT_YUV_420_888, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW_PRIVATE == (int)AIMAGE_FORMAT_RAW_PRIVATE, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW10 == (int)AIMAGE_FORMAT_RAW10, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_RAW12 == (int)AIMAGE_FORMAT_RAW12, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_JPEG == (int)AIMAGE_FORMAT_JPEG, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_DEPTH_POINT_CLOUD == (int)AIMAGE_FORMAT_DEPTH_POINT_CLOUD, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_Y8 == (int)AIMAGE_FORMAT_Y8, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_DEPTH16 == (int)AIMAGE_FORMAT_DEPTH16, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_HEIC == (int)AIMAGE_FORMAT_HEIC, "image format");
+_Static_assert((int)CAMERA2_IMAGE_FORMAT_DEPTH_JPEG == (int)AIMAGE_FORMAT_DEPTH_JPEG, "image format");
+_Static_assert(sizeof(camera2_rect_t) == sizeof(AImageCropRect), "rect");
+
 /* Hardware buffer formats */
 _Static_assert((int)CAMERA2_HARDWARE_BUFFER_FORMAT_R8G8B8A8_UNORM == (int)AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM, "hardware buffer format");
 _Static_assert((int)CAMERA2_HARDWARE_BUFFER_FORMAT_R8G8B8X8_UNORM == (int)AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM, "hardware buffer format");
@@ -118,3 +157,8 @@ _Static_assert((int)CAMERA2_DATA_SPACE_BT2020_HLG == (int)ADATASPACE_BT2020_HLG,
 _Static_assert((int)CAMERA2_DATA_SPACE_BT2020_ITU_HLG == (int)ADATASPACE_BT2020_ITU_HLG, "data space");
 _Static_assert((int)CAMERA2_DATA_SPACE_DEPTH == (int)ADATASPACE_DEPTH, "data space");
 _Static_assert((int)CAMERA2_DATA_SPACE_DYNAMIC_DEPTH == (int)ADATASPACE_DYNAMIC_DEPTH, "data space");
+
+/* Session */
+_Static_assert((int)CAMERA2_CAPTURE_FAILURE_REASON_FLUSHED == (int)CAPTURE_FAILURE_REASON_FLUSHED, "failure reason");
+_Static_assert((int)CAMERA2_CAPTURE_FAILURE_REASON_ERROR == (int)CAPTURE_FAILURE_REASON_ERROR, "failure reason");
+_Static_assert(CAMERA2_CAPTURE_SEQUENCE_ID_NONE == CAPTURE_SEQUENCE_ID_NONE, "sequence id");
