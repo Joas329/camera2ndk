@@ -502,3 +502,24 @@ FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
         ACameraCaptureSession_prepareWindow,
         (ACameraCaptureSession *session, ANativeWindow *window),
         (session, window))
+
+/* android/hardware_buffer.h */
+FORWARD_VOID(NDK_NATIVEWINDOW,
+        AHardwareBuffer_describe,
+        (const AHardwareBuffer *buffer, AHardwareBuffer_Desc *outDesc),
+        (buffer, outDesc))
+
+FORWARD(NDK_NATIVEWINDOW, int, -1,
+        AHardwareBuffer_lockPlanes,
+        (AHardwareBuffer *buffer, uint64_t usage, int32_t fence, const ARect *rect, AHardwareBuffer_Planes *outPlanes),
+        (buffer, usage, fence, rect, outPlanes))
+
+FORWARD(NDK_NATIVEWINDOW, int, -1,
+        AHardwareBuffer_unlock,
+        (AHardwareBuffer *buffer, int32_t *fence),
+        (buffer, fence))
+
+FORWARD(NDK_NATIVEWINDOW, const native_handle_t *, NULL,
+        AHardwareBuffer_getNativeHandle,
+        (const AHardwareBuffer *buffer),
+        (buffer))

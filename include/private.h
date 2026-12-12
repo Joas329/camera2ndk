@@ -17,6 +17,7 @@
 #include <camera/NdkCameraCaptureSession.h>
 #include <camera/NdkCameraError.h>
 #include <media/NdkMediaError.h>
+#include <vndk/hardware_buffer.h>
 
 #include <pthread.h>
 
@@ -27,6 +28,7 @@
 enum ndk_lib {
     NDK_CAMERA, /* libcamera2ndk.so */
     NDK_MEDIA, /* libmediandk.so */
+    NDK_NATIVEWINDOW, /* libnativewindow.so */
 };
 
 /**

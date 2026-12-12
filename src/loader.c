@@ -5,9 +5,9 @@
  */
 
 /*
- * Opens the device's libcamera2ndk.so and libmediandk.so through libhybris
- * and starts a binder thread pool, once the first time any forwarded
- * function is called. ndk_symbol() then looks functions up in them.
+ * Opens the device's libcamera2ndk.so, libmediandk.so and libnativewindow.so
+ * through libhybris and starts a binder thread pool, once the first time any
+ * forwarded function is called. ndk_symbol() then looks functions up in them.
  */
 #include "private.h"
 
@@ -18,7 +18,7 @@
 
 static pthread_once_t load_once = PTHREAD_ONCE_INIT;
 
-static void *handles[2]; /* indexed by enum ndk_lib */
+static void *handles[3]; /* indexed by enum ndk_lib */
 
 static void start_binder_thread_pool(void)
 {
@@ -54,6 +54,10 @@ static void load(void)
     handles[NDK_CAMERA] = camera;
     handles[NDK_MEDIA] = media;
     g_debug("loaded libcamera2ndk.so and libmediandk.so");
+
+    handles[NDK_NATIVEWINDOW] = android_dlopen("libnativewindow.so", RTLD_LAZY);
+    if (!handles[NDK_NATIVEWINDOW])
+        g_warning("cannot open libnativewindow.so: %s", android_dlerror());
 
     start_binder_thread_pool();
 }
