@@ -1164,6 +1164,57 @@ camera2_image_get_data_space(const camera2_image_t *image,
 /** @} */
 
 /**
+ * @defgroup dmabuf Dmabuf
+ *
+ * Dmabuf: an image's buffer described the way Linux describes graphics
+ * buffers, so GTK, GStreamer or Vulkan can use it without copying.
+ * @{
+ */
+
+#define CAMERA2_DMABUF_MAX_PLANES 4
+
+typedef struct camera2_dmabuf_plane {
+    uint32_t offset;
+    uint32_t stride;
+} camera2_dmabuf_plane_t;
+
+/**
+ * An image's buffer described as a Linux dmabuf.
+ */
+typedef struct camera2_dmabuf {
+    int fd;
+    uint32_t width;
+    uint32_t height;
+    uint32_t fourcc;
+    uint64_t modifier;
+    uint32_t n_planes;
+    camera2_dmabuf_plane_t planes[CAMERA2_DMABUF_MAX_PLANES];
+} camera2_dmabuf_t;
+
+/**
+ * Describe the buffer behind an image as a dmabuf, so other Linux libraries
+ * can use it without copying. Only YUV_420_888 images are supported.
+ *
+ * The reader's usage must include CAMERA2_HARDWARE_BUFFER_USAGE_CPU_READ_RARELY:
+ * the plane offsets are learned by locking a buffer for the CPU, once per kind
+ * of buffer, and a buffer can only be locked if it was allocated for the CPU.
+ * The pixels are never read.
+ *
+ * @param image Image
+ * @param dmabuf Return location for the description. Its fd stays valid
+ *        until the image is destroyed, dup() it to keep it longer
+ * @return CAMERA2_OK, CAMERA2_ERROR_UNSUPPORTED if the image is not
+ *         YUV_420_888 or its buffer is not a dmabuf,
+ *         CAMERA2_ERROR_CANNOT_LOCK_IMAGE if the reader's usage lacks CPU
+ *         reads, or another CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_image_get_dmabuf(const camera2_image_t *image,
+                         camera2_dmabuf_t *dmabuf);
+
+/** @} */
+
+/**
  * @defgroup output Outputs
  *
  * Outputs: the windows a session draws into and a request sends its frames to.
