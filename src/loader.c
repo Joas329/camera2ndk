@@ -9,6 +9,8 @@
  * through libhybris and starts a binder thread pool, once the first time any
  * forwarded function is called. ndk_symbol() then looks functions up in them.
  */
+#define G_LOG_DOMAIN "camera2ndk"
+
 #include "private.h"
 
 #include <dlfcn.h>

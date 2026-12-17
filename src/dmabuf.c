@@ -4,6 +4,8 @@
  * Copyright (C) 2026 Joaquin Philco <joaquin@furilabs.com>
  */
 
+#define G_LOG_DOMAIN "camera2ndk"
+
 #include "private.h"
 
 #include <drm/drm_fourcc.h>

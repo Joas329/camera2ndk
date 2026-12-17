@@ -13,6 +13,7 @@
  * A preview runs first so auto exposure can settle, then one capture with
  * the still template is written to the file.
  */
+#define G_LOG_DOMAIN "still"
 
 #include <camera2/camera2.h>
 

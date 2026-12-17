@@ -11,6 +11,7 @@
  *   stream <camera id>                      auto exposure
  *   stream <camera id> <iso> <exposure ms>  manual exposure
  */
+#define G_LOG_DOMAIN "stream"
 
 #include <camera2/camera2.h>
 

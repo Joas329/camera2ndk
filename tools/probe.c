@@ -4,6 +4,8 @@
  * Copyright (C) 2026 Joaquin Philco <joaquin@furilabs.com>
  */
 
+#define G_LOG_DOMAIN "probe"
+
 #include <camera2/camera2.h>
 
 #include <glib.h>
