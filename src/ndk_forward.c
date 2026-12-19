@@ -503,6 +503,145 @@ FORWARD(NDK_CAMERA, camera_status_t, ACAMERA_ERROR_UNSUPPORTED_OPERATION,
         (ACameraCaptureSession *session, ANativeWindow *window),
         (session, window))
 
+/* media/NdkMediaFormat.h */
+FORWARD(NDK_MEDIA, AMediaFormat *, NULL,
+        AMediaFormat_new,
+        (void),
+        ())
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaFormat_delete,
+        (AMediaFormat *format),
+        (format))
+
+FORWARD(NDK_MEDIA, const char *, NULL,
+        AMediaFormat_toString,
+        (AMediaFormat *format),
+        (format))
+
+FORWARD(NDK_MEDIA, bool, false,
+        AMediaFormat_getInt32,
+        (AMediaFormat *format, const char *name, int32_t *out),
+        (format, name, out))
+
+FORWARD_VOID(NDK_MEDIA,
+        AMediaFormat_setInt32,
+        (AMediaFormat *format, const char *name, int32_t value),
+        (format, name, value))
+
+FORWARD_VOID(NDK_MEDIA,
+        AMediaFormat_setString,
+        (AMediaFormat *format, const char *name, const char *value),
+        (format, name, value))
+
+/* media/NdkMediaCodec.h */
+FORWARD(NDK_MEDIA, AMediaCodec *, NULL,
+        AMediaCodec_createEncoderByType,
+        (const char *mime_type),
+        (mime_type))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_delete,
+        (AMediaCodec *codec),
+        (codec))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_configure,
+        (AMediaCodec *codec, const AMediaFormat *format, ANativeWindow *surface, AMediaCrypto *crypto, uint32_t flags),
+        (codec, format, surface, crypto, flags))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_start,
+        (AMediaCodec *codec),
+        (codec))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_stop,
+        (AMediaCodec *codec),
+        (codec))
+
+FORWARD(NDK_MEDIA, uint8_t *, NULL,
+        AMediaCodec_getOutputBuffer,
+        (AMediaCodec *codec, size_t idx, size_t *out_size),
+        (codec, idx, out_size))
+
+FORWARD(NDK_MEDIA, ssize_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_dequeueOutputBuffer,
+        (AMediaCodec *codec, AMediaCodecBufferInfo *info, int64_t timeoutUs),
+        (codec, info, timeoutUs))
+
+FORWARD(NDK_MEDIA, AMediaFormat *, NULL,
+        AMediaCodec_getOutputFormat,
+        (AMediaCodec *codec),
+        (codec))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_releaseOutputBuffer,
+        (AMediaCodec *codec, size_t idx, bool render),
+        (codec, idx, render))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_createInputSurface,
+        (AMediaCodec *mData, ANativeWindow **surface),
+        (mData, surface))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_createPersistentInputSurface,
+        (ANativeWindow **surface),
+        (surface))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_setInputSurface,
+        (AMediaCodec *mData, ANativeWindow *surface),
+        (mData, surface))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_signalEndOfInputStream,
+        (AMediaCodec *mData),
+        (mData))
+
+/* media/NdkMediaMuxer.h */
+FORWARD(NDK_MEDIA, AMediaMuxer *, NULL,
+        AMediaMuxer_new,
+        (int fd, OutputFormat format),
+        (fd, format))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaMuxer_delete,
+        (AMediaMuxer *muxer),
+        (muxer))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaMuxer_setOrientationHint,
+        (AMediaMuxer *muxer, int degrees),
+        (muxer, degrees))
+
+FORWARD(NDK_MEDIA, ssize_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaMuxer_addTrack,
+        (AMediaMuxer *muxer, const AMediaFormat *format),
+        (muxer, format))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaMuxer_start,
+        (AMediaMuxer *muxer),
+        (muxer))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaMuxer_stop,
+        (AMediaMuxer *muxer),
+        (muxer))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaMuxer_writeSampleData,
+        (AMediaMuxer *muxer, size_t trackIdx, const uint8_t *data, const AMediaCodecBufferInfo *info),
+        (muxer, trackIdx, data, info))
+
+/* android/native_window.h */
+FORWARD_VOID(NDK_NATIVEWINDOW,
+        ANativeWindow_release,
+        (ANativeWindow *window),
+        (window))
+
 /* android/hardware_buffer.h */
 FORWARD_VOID(NDK_NATIVEWINDOW,
         AHardwareBuffer_describe,
