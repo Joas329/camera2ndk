@@ -10,6 +10,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <sys/types.h>
 
 #include <camera2/metadata_tags.h>
 
@@ -1821,6 +1822,227 @@ camera2_media_format_get_int32(const camera2_media_format_t *format,
  */
 const char *
 camera2_media_format_to_string(const camera2_media_format_t *format);
+
+/** @} */
+
+/**
+ * @defgroup codec Encoder
+ *
+ * Android's hardware video encoders (MediaCodec). An encoder makes an input
+ * surface, a camera2_window_t that is added to a capture session as an
+ * output: the camera then draws straight into the encoder, and the encoded
+ * frames are taken from it.
+ * @{
+ */
+
+struct camera2_codec;
+/** A hardware encoder. */
+typedef struct camera2_codec camera2_codec_t;
+
+/* MIME types of video encoders, as Android's MediaFormat.MIMETYPE_VIDEO_*.
+ * The NDK has no symbols for them. */
+#define CAMERA2_MIME_VIDEO_AVC "video/avc"
+#define CAMERA2_MIME_VIDEO_HEVC "video/hevc"
+
+/** Color format of an encoder fed from an input surface, Android's
+ *  MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface. The NDK has no
+ *  symbol for it. */
+#define CAMERA2_CODEC_COLOR_FORMAT_SURFACE 0x7f000789
+
+/** Flags for camera2_codec_configure(). */
+typedef enum camera2_codec_configure_flag {
+    CAMERA2_CODEC_CONFIGURE_FLAG_ENCODE = 1,
+} camera2_codec_configure_flag_t;
+
+/** Flags of an encoded buffer. */
+typedef enum camera2_codec_buffer_flag {
+    CAMERA2_CODEC_BUFFER_FLAG_KEY_FRAME = 1,
+    CAMERA2_CODEC_BUFFER_FLAG_CODEC_CONFIG = 2,
+    CAMERA2_CODEC_BUFFER_FLAG_END_OF_STREAM = 4,
+    CAMERA2_CODEC_BUFFER_FLAG_PARTIAL_FRAME = 8,
+} camera2_codec_buffer_flag_t;
+
+/** What camera2_codec_dequeue_output_buffer() returns when there is no buffer. */
+typedef enum camera2_codec_info {
+    CAMERA2_CODEC_INFO_TRY_AGAIN_LATER = -1,
+    CAMERA2_CODEC_INFO_OUTPUT_FORMAT_CHANGED = -2,
+    CAMERA2_CODEC_INFO_OUTPUT_BUFFERS_CHANGED = -3,
+} camera2_codec_info_t;
+
+/** Where an encoded buffer's data is and what it holds. */
+typedef struct camera2_codec_buffer_info {
+    int32_t offset; /**< Start of the data in the buffer */
+    int32_t size; /**< Bytes of data */
+    int64_t presentation_time_us; /**< Timestamp, in microseconds */
+    uint32_t flags; /**< CAMERA2_CODEC_BUFFER_FLAG_* flags */
+} camera2_codec_buffer_info_t;
+
+/**
+ * Create the device's encoder for a type of video.
+ *
+ * @param mime A CAMERA2_MIME_* type
+ * @param codec Return location for the encoder, to free with
+ *        camera2_codec_destroy()
+ * @return CAMERA2_OK on success, CAMERA2_ERROR_UNSUPPORTED if the device has
+ *         no such encoder
+ */
+camera2_status_t
+camera2_codec_new_encoder(const char *mime,
+                          camera2_codec_t **codec);
+
+/**
+ * Free an encoder, stopping it first if needed.
+ *
+ * @param codec Encoder to free, may be NULL
+ */
+void
+camera2_codec_destroy(camera2_codec_t *codec);
+
+/**
+ * Set an encoder up. For an encoder fed from an input surface, the format
+ * has CAMERA2_FORMAT_KEY_COLOR_FORMAT set to
+ * CAMERA2_CODEC_COLOR_FORMAT_SURFACE.
+ *
+ * @param codec Encoder
+ * @param format Size, bit rate, frame rate and the other settings
+ * @param surface Output surface for a decoder, NULL for an encoder
+ * @param flags CAMERA2_CODEC_CONFIGURE_FLAG_* flags
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_configure(camera2_codec_t *codec,
+                        const camera2_media_format_t *format,
+                        camera2_window_t *surface,
+                        uint32_t flags);
+
+/**
+ * Create the surface an encoder takes its frames from. Call after
+ * camera2_codec_configure() and before camera2_codec_start().
+ *
+ * @param codec Encoder
+ * @param surface Return location for the surface, to free with
+ *        camera2_window_release() once the encoder is freed
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_create_input_surface(camera2_codec_t *codec,
+                                   camera2_window_t **surface);
+
+/**
+ * Create an input surface that outlives encoders: one encoder after
+ * another can take it with camera2_codec_set_input_surface(), so a capture
+ * session can keep it as its output across recordings.
+ *
+ * @param surface Return location for the surface, to free with
+ *        camera2_window_release()
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_create_persistent_input_surface(camera2_window_t **surface);
+
+/**
+ * Feed an encoder from a persistent input surface. Call after
+ * camera2_codec_configure() and before camera2_codec_start().
+ *
+ * @param codec Encoder
+ * @param surface Surface from camera2_codec_create_persistent_input_surface()
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_set_input_surface(camera2_codec_t *codec,
+                                camera2_window_t *surface);
+
+/**
+ * Start an encoder.
+ *
+ * @param codec Encoder
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_start(camera2_codec_t *codec);
+
+/**
+ * Stop an encoder. It can be configured and started again.
+ *
+ * @param codec Encoder
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_stop(camera2_codec_t *codec);
+
+/**
+ * Tell an encoder fed from a surface that no more frames will come. The
+ * last encoded buffer then has CAMERA2_CODEC_BUFFER_FLAG_END_OF_STREAM.
+ *
+ * @param codec Encoder
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_signal_end_of_input_stream(camera2_codec_t *codec);
+
+/**
+ * Wait for the next encoded buffer.
+ *
+ * @param codec Encoder
+ * @param info Return location for where the data is and what it holds
+ * @param timeout_us Longest wait in microseconds, 0 not to wait, -1 to wait
+ *        for ever
+ * @return Index of the buffer, to pass to camera2_codec_get_output_buffer()
+ *         and camera2_codec_release_output_buffer(); or a
+ *         CAMERA2_CODEC_INFO_* value; or another negative number on error
+ */
+ssize_t
+camera2_codec_dequeue_output_buffer(camera2_codec_t *codec,
+                                    camera2_codec_buffer_info_t *info,
+                                    int64_t timeout_us);
+
+/**
+ * Get an encoded buffer's memory.
+ *
+ * @param codec Encoder
+ * @param index Index from camera2_codec_dequeue_output_buffer()
+ * @param size Return location for the buffer's size, or NULL
+ * @return The buffer, valid until it is released; its data is at the
+ *         offset in the buffer's info. NULL on error
+ */
+uint8_t *
+camera2_codec_get_output_buffer(camera2_codec_t *codec,
+                                size_t index,
+                                size_t *size);
+
+/**
+ * Give an encoded buffer back to the encoder.
+ *
+ * @param codec Encoder
+ * @param index Index from camera2_codec_dequeue_output_buffer()
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_release_output_buffer(camera2_codec_t *codec,
+                                    size_t index);
+
+/**
+ * Get what an encoder produces, with its codec configuration. Ready when
+ * camera2_codec_dequeue_output_buffer() returns
+ * CAMERA2_CODEC_INFO_OUTPUT_FORMAT_CHANGED; it is what a muxer track is
+ * added with.
+ *
+ * @param codec Encoder
+ * @param format Return location for the format, to free with
+ *        camera2_media_format_destroy()
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_get_output_format(camera2_codec_t *codec,
+                                camera2_media_format_t **format);
+
+/**
+ * Drop a reference to a window, such as an encoder's input surface.
+ *
+ * @param window Window, may be NULL
+ */
+void
+camera2_window_release(camera2_window_t *window);
 
 /** @} */
 

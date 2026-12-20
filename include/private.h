@@ -135,6 +135,10 @@ struct camera2_media_format {
     AMediaFormat *ndk;
 };
 
+struct camera2_codec {
+    AMediaCodec *ndk;
+};
+
 struct camera2_session {
     ACameraCaptureSession *ndk;
     camera2_device_t *device;
