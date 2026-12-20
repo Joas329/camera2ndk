@@ -139,6 +139,10 @@ struct camera2_codec {
     AMediaCodec *ndk;
 };
 
+struct camera2_muxer {
+    AMediaMuxer *ndk;
+};
+
 struct camera2_session {
     ACameraCaptureSession *ndk;
     camera2_device_t *device;

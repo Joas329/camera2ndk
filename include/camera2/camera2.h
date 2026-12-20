@@ -2046,4 +2046,105 @@ camera2_window_release(camera2_window_t *window);
 
 /** @} */
 
+/**
+ * @defgroup muxer Muxer
+ *
+ * Android's container writer (MediaMuxer): puts encoded frames into a video
+ * file, such as an MP4.
+ * @{
+ */
+
+struct camera2_muxer;
+/** Writes encoded tracks into a container file. */
+typedef struct camera2_muxer camera2_muxer_t;
+
+/** Container formats a muxer writes. */
+typedef enum camera2_muxer_output_format {
+    CAMERA2_MUXER_OUTPUT_FORMAT_MPEG_4 = 0,
+    CAMERA2_MUXER_OUTPUT_FORMAT_WEBM = 1,
+    CAMERA2_MUXER_OUTPUT_FORMAT_THREE_GPP = 2,
+} camera2_muxer_output_format_t;
+
+/**
+ * Create a muxer writing into an open file.
+ *
+ * @param fd File descriptor open for writing; the muxer does not close it
+ * @param format Container format
+ * @param muxer Return location for the muxer, to free with
+ *        camera2_muxer_destroy()
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_muxer_new(int fd,
+                  camera2_muxer_output_format_t format,
+                  camera2_muxer_t **muxer);
+
+/**
+ * Free a muxer.
+ *
+ * @param muxer Muxer to free, may be NULL
+ */
+void
+camera2_muxer_destroy(camera2_muxer_t *muxer);
+
+/**
+ * Store how the video is to be rotated when played. Call before
+ * camera2_muxer_start().
+ *
+ * @param muxer Muxer
+ * @param degrees Clockwise rotation: 0, 90, 180 or 270
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_muxer_set_orientation_hint(camera2_muxer_t *muxer,
+                                   int degrees);
+
+/**
+ * Add a track. Call before camera2_muxer_start().
+ *
+ * @param muxer Muxer
+ * @param format The encoder's output format
+ * @param track Return location for the track's index
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_muxer_add_track(camera2_muxer_t *muxer,
+                        const camera2_media_format_t *format,
+                        size_t *track);
+
+/**
+ * Start writing. Every track is added first.
+ *
+ * @param muxer Muxer
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_muxer_start(camera2_muxer_t *muxer);
+
+/**
+ * Finish the file. Without this its index is missing and it does not play.
+ *
+ * @param muxer Muxer
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_muxer_stop(camera2_muxer_t *muxer);
+
+/**
+ * Write an encoded buffer to a track.
+ *
+ * @param muxer Muxer
+ * @param track Index from camera2_muxer_add_track()
+ * @param data The encoded buffer
+ * @param info Where the data is in the buffer, its timestamp and flags
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_muxer_write_sample_data(camera2_muxer_t *muxer,
+                                size_t track,
+                                const uint8_t *data,
+                                const camera2_codec_buffer_info_t *info);
+
+/** @} */
+
 #endif /* CAMERA2_H */
