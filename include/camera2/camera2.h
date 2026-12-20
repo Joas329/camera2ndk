@@ -1732,4 +1732,96 @@ camera2_session_prepare_window(camera2_session_t *session,
 
 /** @} */
 
+/**
+ * @defgroup media_format Media format
+ *
+ * Settings of an encoder or of a muxer track, as key and value pairs.
+ * @{
+ */
+
+struct camera2_media_format;
+/** Codec or track settings, as key and value pairs. */
+typedef struct camera2_media_format camera2_media_format_t;
+
+/**
+ * Media format keys: the ones a video encoder needs. Each stands for one of
+ * the device's AMEDIAFORMAT_KEY_* strings, read from libmediandk.so.
+ */
+typedef enum camera2_format_key {
+    CAMERA2_FORMAT_KEY_MIME,
+    CAMERA2_FORMAT_KEY_WIDTH,
+    CAMERA2_FORMAT_KEY_HEIGHT,
+    CAMERA2_FORMAT_KEY_BIT_RATE,
+    CAMERA2_FORMAT_KEY_FRAME_RATE,
+    CAMERA2_FORMAT_KEY_I_FRAME_INTERVAL,
+    CAMERA2_FORMAT_KEY_COLOR_FORMAT,
+} camera2_format_key_t;
+
+/**
+ * Create an empty media format.
+ *
+ * @param format Return location for the format, to free with
+ *        camera2_media_format_destroy()
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_media_format_new(camera2_media_format_t **format);
+
+/**
+ * Free a media format.
+ *
+ * @param format Format to free, may be NULL
+ */
+void
+camera2_media_format_destroy(camera2_media_format_t *format);
+
+/**
+ * Set an integer value. Does nothing if the device has no such key.
+ *
+ * @param format Media format
+ * @param key Key
+ * @param value Value
+ */
+void
+camera2_media_format_set_int32(camera2_media_format_t *format,
+                               camera2_format_key_t key,
+                               int32_t value);
+
+/**
+ * Set a string value. Does nothing if the device has no such key.
+ *
+ * @param format Media format
+ * @param key Key
+ * @param value Value, copied
+ */
+void
+camera2_media_format_set_string(camera2_media_format_t *format,
+                                camera2_format_key_t key,
+                                const char *value);
+
+/**
+ * Get an integer value.
+ *
+ * @param format Media format
+ * @param key Key
+ * @param value Return location for the value
+ * @return true if the format has the key
+ */
+bool
+camera2_media_format_get_int32(const camera2_media_format_t *format,
+                               camera2_format_key_t key,
+                               int32_t *value);
+
+/**
+ * Describe a format, for messages.
+ *
+ * @param format Media format
+ * @return Every key and value, owned by the format and valid until it
+ *         changes or is freed
+ */
+const char *
+camera2_media_format_to_string(const camera2_media_format_t *format);
+
+/** @} */
+
 #endif /* CAMERA2_H */

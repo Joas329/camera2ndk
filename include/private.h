@@ -131,6 +131,10 @@ struct camera2_session_output_container {
     ACaptureSessionOutputContainer *ndk;
 };
 
+struct camera2_media_format {
+    AMediaFormat *ndk;
+};
+
 struct camera2_session {
     ACameraCaptureSession *ndk;
     camera2_device_t *device;
@@ -167,5 +171,16 @@ status_from_camera(camera_status_t status);
  */
 camera2_status_t
 status_from_media(media_status_t status);
+
+/**
+ * Wrap a media format Android made. On failure Android's format is freed.
+ *
+ * @param ndk Android's format
+ * @param format Return location for the wrapped format
+ * @return CAMERA2_OK on success or CAMERA2_ERROR_NOT_ENOUGH_MEMORY
+ */
+camera2_status_t
+media_format_wrap(AMediaFormat *ndk,
+                  camera2_media_format_t **format);
 
 #endif /* PRIVATE_H */
