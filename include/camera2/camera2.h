@@ -2147,4 +2147,49 @@ camera2_muxer_write_sample_data(camera2_muxer_t *muxer,
 
 /** @} */
 
+/**
+ * @defgroup video_profile Video profiles
+ *
+ * The vendor's recording settings for each camera, as Android's
+ * CamcorderProfile gives them: read from the device's media profiles file,
+ * such as /vendor/etc/media_profiles_V1_0.xml.
+ * @{
+ */
+
+typedef struct camera2_video_profile {
+    const char *mime;
+    int32_t width;
+    int32_t height;
+    int32_t bit_rate;
+    int32_t frame_rate;
+} camera2_video_profile_t;
+
+typedef struct camera2_video_profile_list {
+    size_t count;
+    camera2_video_profile_t *profiles;
+} camera2_video_profile_list_t;
+
+/**
+ * Get the video profiles of a camera. 
+ *
+ * @param camera_id Camera, as camera2_manager_get_camera_ids() lists it
+ * @param list Return location for the profiles, to free with
+ *        camera2_video_profile_list_destroy(); empty if the file lists none
+ *        for the camera
+ * @return CAMERA2_OK on success, CAMERA2_ERROR_UNSUPPORTED
+ */
+camera2_status_t
+camera2_video_profiles_get(const char *camera_id,
+                           camera2_video_profile_list_t **list);
+
+/**
+ * Free a list of video profiles.
+ *
+ * @param list List to free, may be NULL
+ */
+void
+camera2_video_profile_list_destroy(camera2_video_profile_list_t *list);
+
+/** @} */
+
 #endif /* CAMERA2_H */
