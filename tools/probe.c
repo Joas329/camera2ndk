@@ -40,6 +40,16 @@ int main(void)
         g_message("camera %s: facing=%d hardware_level=%d", ids->ids[i],
                   facing.count ? facing.data.u8[0] : -1,
                   level.count ? level.data.u8[0] : -1);
+
+        camera2_video_profile_list_t *profiles = NULL;
+        if (camera2_video_profiles_get(ids->ids[i], &profiles) == CAMERA2_OK) {
+            for (size_t j = 0; j < profiles->count; j++) {
+                const camera2_video_profile_t *p = &profiles->profiles[j];
+                g_message("  video %dx%d %s, %d bit/s, %d fps", p->width, p->height,
+                          p->mime, p->bit_rate, p->frame_rate);
+            }
+            camera2_video_profile_list_destroy(profiles);
+        }
         camera2_metadata_destroy(characteristics);
     }
 
