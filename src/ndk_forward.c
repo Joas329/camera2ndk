@@ -560,6 +560,21 @@ FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
         (AMediaCodec *codec),
         (codec))
 
+FORWARD(NDK_MEDIA, ssize_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_dequeueInputBuffer,
+        (AMediaCodec *codec, int64_t timeoutUs),
+        (codec, timeoutUs))
+
+FORWARD(NDK_MEDIA, uint8_t *, NULL,
+        AMediaCodec_getInputBuffer,
+        (AMediaCodec *codec, size_t idx, size_t *out_size),
+        (codec, idx, out_size))
+
+FORWARD(NDK_MEDIA, media_status_t, AMEDIA_ERROR_UNSUPPORTED,
+        AMediaCodec_queueInputBuffer,
+        (AMediaCodec *codec, size_t idx, off_t offset, size_t size, uint64_t time, uint32_t flags),
+        (codec, idx, offset, size, time, flags))
+
 FORWARD(NDK_MEDIA, uint8_t *, NULL,
         AMediaCodec_getOutputBuffer,
         (AMediaCodec *codec, size_t idx, size_t *out_size),
