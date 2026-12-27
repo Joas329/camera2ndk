@@ -1744,10 +1744,6 @@ struct camera2_media_format;
 /** Codec or track settings, as key and value pairs. */
 typedef struct camera2_media_format camera2_media_format_t;
 
-/**
- * Media format keys: the ones a video encoder needs. Each stands for one of
- * the device's AMEDIAFORMAT_KEY_* strings, read from libmediandk.so.
- */
 typedef enum camera2_format_key {
     CAMERA2_FORMAT_KEY_MIME,
     CAMERA2_FORMAT_KEY_WIDTH,
@@ -1756,6 +1752,10 @@ typedef enum camera2_format_key {
     CAMERA2_FORMAT_KEY_FRAME_RATE,
     CAMERA2_FORMAT_KEY_I_FRAME_INTERVAL,
     CAMERA2_FORMAT_KEY_COLOR_FORMAT,
+    CAMERA2_FORMAT_KEY_SAMPLE_RATE,
+    CAMERA2_FORMAT_KEY_CHANNEL_COUNT,
+    CAMERA2_FORMAT_KEY_AAC_PROFILE,
+    CAMERA2_FORMAT_KEY_MAX_INPUT_SIZE,
 } camera2_format_key_t;
 
 /**
