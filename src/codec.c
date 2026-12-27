@@ -121,6 +121,45 @@ camera2_codec_signal_end_of_input_stream(camera2_codec_t *codec)
 }
 
 EXPORT ssize_t
+camera2_codec_dequeue_input_buffer(camera2_codec_t *codec,
+                                   int64_t timeout_us)
+{
+    if (!codec)
+        return CAMERA2_ERROR_INVALID_PARAMETER;
+
+    return AMediaCodec_dequeueInputBuffer(codec->ndk, timeout_us);
+}
+
+EXPORT uint8_t *
+camera2_codec_get_input_buffer(camera2_codec_t *codec,
+                               size_t index,
+                               size_t *size)
+{
+    size_t ignored;
+
+    if (!codec)
+        return NULL;
+
+    if (!size)
+        size = &ignored;
+    return AMediaCodec_getInputBuffer(codec->ndk, index, size);
+}
+
+EXPORT camera2_status_t
+camera2_codec_queue_input_buffer(camera2_codec_t *codec,
+                                 size_t index,
+                                 size_t offset,
+                                 size_t size,
+                                 int64_t presentation_time_us,
+                                 uint32_t flags)
+{
+    if (!codec)
+        return CAMERA2_ERROR_INVALID_PARAMETER;
+
+    return status_from_media(AMediaCodec_queueInputBuffer(codec->ndk, index, (off_t)offset, size, (uint64_t)presentation_time_us, flags));
+}
+
+EXPORT ssize_t
 camera2_codec_dequeue_output_buffer(camera2_codec_t *codec,
                                     camera2_codec_buffer_info_t *info,
                                     int64_t timeout_us)

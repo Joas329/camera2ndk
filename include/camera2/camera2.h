@@ -1828,10 +1828,11 @@ camera2_media_format_to_string(const camera2_media_format_t *format);
 /**
  * @defgroup codec Encoder
  *
- * Android's hardware video encoders (MediaCodec). An encoder makes an input
- * surface, a camera2_window_t that is added to a capture session as an
- * output: the camera then draws straight into the encoder, and the encoded
- * frames are taken from it.
+ * Android's encoders (MediaCodec). A video encoder makes an input surface,
+ * a camera2_window_t that is added to a capture session as an output: the
+ * camera then draws straight into the encoder. An audio encoder is fed by
+ * hand, one input buffer after another. The encoded data is taken from
+ * either the same way.
  * @{
  */
 
@@ -1839,10 +1840,11 @@ struct camera2_codec;
 /** A hardware encoder. */
 typedef struct camera2_codec camera2_codec_t;
 
-/* MIME types of video encoders, as Android's MediaFormat.MIMETYPE_VIDEO_*.
- * The NDK has no symbols for them. */
+/* MIME types of encoders, as Android's MediaFormat.MIMETYPE_*. The NDK has no symbols for them. */
 #define CAMERA2_MIME_VIDEO_AVC "video/avc"
 #define CAMERA2_MIME_VIDEO_HEVC "video/hevc"
+#define CAMERA2_MIME_AUDIO_AAC "audio/mp4a-latm"
+#define CAMERA2_AAC_PROFILE_LC 2
 
 /** Color format of an encoder fed from an input surface, Android's
  *  MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface. The NDK has no
@@ -1878,7 +1880,7 @@ typedef struct camera2_codec_buffer_info {
 } camera2_codec_buffer_info_t;
 
 /**
- * Create the device's encoder for a type of video.
+ * Create the device's encoder for a type of video or audio.
  *
  * @param mime A CAMERA2_MIME_* type
  * @param codec Return location for the encoder, to free with
@@ -1979,6 +1981,54 @@ camera2_codec_stop(camera2_codec_t *codec);
  */
 camera2_status_t
 camera2_codec_signal_end_of_input_stream(camera2_codec_t *codec);
+
+/**
+ * Wait for an empty input buffer, for an encoder fed by hand.
+ *
+ * @param codec Encoder
+ * @param timeout_us Longest wait in microseconds, 0 not to wait, -1 to wait
+ *        for ever
+ * @return Index of the buffer, to pass to camera2_codec_get_input_buffer()
+ *         and camera2_codec_queue_input_buffer(); or
+ *         CAMERA2_CODEC_INFO_TRY_AGAIN_LATER; or another negative number on
+ *         error
+ */
+ssize_t
+camera2_codec_dequeue_input_buffer(camera2_codec_t *codec,
+                                   int64_t timeout_us);
+
+/**
+ * Get an input buffer's memory, to copy the data to encode into.
+ *
+ * @param codec Encoder
+ * @param index Index from camera2_codec_dequeue_input_buffer()
+ * @param size Return location for the buffer's size, or NULL
+ * @return The buffer, valid until it is queued. NULL on error
+ */
+uint8_t *
+camera2_codec_get_input_buffer(camera2_codec_t *codec,
+                               size_t index,
+                               size_t *size);
+
+/**
+ * Give a filled input buffer to the encoder. Queue one with
+ * CAMERA2_CODEC_BUFFER_FLAG_END_OF_STREAM, empty or not, after the last data.
+ *
+ * @param codec Encoder
+ * @param index Index from camera2_codec_dequeue_input_buffer()
+ * @param offset Start of the data in the buffer
+ * @param size Bytes of data
+ * @param presentation_time_us Timestamp of the data, in microseconds
+ * @param flags CAMERA2_CODEC_BUFFER_FLAG_* flags
+ * @return CAMERA2_OK on success or a CAMERA2_ERROR_* value
+ */
+camera2_status_t
+camera2_codec_queue_input_buffer(camera2_codec_t *codec,
+                                 size_t index,
+                                 size_t offset,
+                                 size_t size,
+                                 int64_t presentation_time_us,
+                                 uint32_t flags);
 
 /**
  * Wait for the next encoded buffer.
